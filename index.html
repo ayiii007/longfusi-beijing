@@ -1,14 +1,98 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隆福寺｜寺院、庙市与街区</title><link rel="stylesheet" href="网站资源/站点.css"></head>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隆福寺｜古今空间探索</title>
+<link rel="stylesheet" href="网站资源/站点.css">
+</head>
 <body>
-<header class="site-header"><a class="brand" href="#overview">隆福寺</a><nav aria-label="主导航"><a href="#overview" data-view="overview">总述</a><a href="#timeline" data-view="timeline">沿革时间表</a><a href="#map" data-view="map">古今地图</a></nav><a class="site-switch" href="查证资料/index.html">资料与查证 ↗</a></header>
+<header class="site-header">
+  <a class="brand" href="#space">隆福寺</a>
+  <div class="dim-switch" id="dimSwitch" role="tablist" aria-label="2D 与 3D 视图切换">
+    <button type="button" data-dim="2d" class="active" role="tab" aria-selected="true">2D 叠层地图</button>
+    <button type="button" data-dim="3d" role="tab" aria-selected="false">3D 古今模型</button>
+  </div>
+  <nav aria-label="主导航">
+    <a href="#space" data-view="space" class="active">空间探索</a>
+    <a href="#overview" data-view="overview">总述</a>
+    <a href="#timeline" data-view="timeline">沿革</a>
+  </nav>
+</header>
+
 <main>
-<section id="overview" class="view page">
-<div class="intro-top"><div class="intro-text"><p class="eyebrow">北京 · 东四</p><h1>寺院、庙市<br>与今天的街区</h1><p class="lead">隆福寺的名字留下了，空间和用途几经改变。</p><p>隆福寺位于东四路口西北、皇城以东。1452年，景泰帝下令在宫城东侧建寺，次年完工。建寺碑文说，当时京城的大寺多在西北，东面尚缺，兴建隆福寺是为了奉佛祈福。后来这座皇家寺院也成了东城重要的交易场所，寺前和院内的买卖，与寺中的佛事长期并存。</p><div class="actions"><a class="button primary" href="#map">打开古今地图 →</a><a class="button" href="#timeline">看沿革时间表</a></div></div>
-<div class="intro-images"><figure><a href="材料/03_照片/场景照片/P822_隆福寺天王殿.jpg" target="_blank" rel="noopener"><img src="材料/03_照片/场景照片/P822_隆福寺天王殿.jpg" alt="19世纪末隆福寺天王殿旧照"></a><figcaption><span class="image-date">19世纪末 · 天王殿</span>摄影者未详；见李纬文2017年建筑介绍。</figcaption></figure><figure><a href="材料/03_照片/场景照片/M06_改造后的隆福大厦南立面_2020项目图.jpg" target="_blank" rel="noopener"><img src="材料/03_照片/场景照片/M06_改造后的隆福大厦南立面_2020项目图.jpg" alt="改造后的隆福大厦南立面"></a><figcaption><span class="image-date">更新后的隆福大厦</span>高文仲摄；中国建筑设计研究院项目供稿，2020年发布。发布日期非拍摄日期。</figcaption></figure></div></div>
-<div class="intro-bottom"><div><h2>寺院里的庙市</h2><p>清代的隆福寺庙市与护国寺庙市并称“东庙”“西庙”。日用品、书籍、古玩和小吃吸引人们来赶集，店铺和书坊也在附近聚集。1901年火灾烧毁了部分殿宇，买卖仍然继续，灾后的院落照片里，可以同时看到余存的大殿和密集的摊贩。</p><p>1952年元旦，东四人民市场开业。南部的市场棚顶与北部尚存的旧殿曾共处一地，后来殿堂被用作库房，山门和其余建筑逐步拆除。1976年地震后，剩余殿宇被拆除，部分藻井构件保存下来，如今在先农坛的北京古代建筑博物馆展出。</p></div><div><h2>从大厦到今天的街区</h2><p>1988年隆福大厦营业，百货商场成为这一带的主要建筑。1993年大厦失火，改扩建后于1998年重新营业，2004年停业。百货商场停业后，街边店铺和早市仍在经营。</p><p>2012年启动的地区更新保留并改造了隆福大厦，调整入口、广场和屋顶空间。屋顶的仿古建筑借用了旧寺的形象，今天可供游览。2019年一期投入运营，2025年二期开业季启动，文化、办公、餐饮等用途进入街区。钱粮胡同、隆福寺街仍能帮助辨认旧寺的大致范围，古今地图可以把旧院落与今天的街巷放在一起看。</p><a class="map-link" href="查证资料/index.html#photos?book=1">看《建筑轮回》中的10张照片 ↗</a></div></div>
-</section>
-<section id="timeline" class="view page" hidden><div class="page-head"><div><p class="eyebrow">1452—2025</p><h1>沿革时间表</h1><p>按寺院、市场、大厦和街区的变化往下看。</p></div></div><div id="timelineFilters" class="filters" aria-label="时间表阶段"></div><div id="timelineList"></div></section>
-<section id="map" class="view map-view" hidden><iframe id="mapFrame" title="隆福寺古今地图，包含叠加、左右对照和地点介绍"></iframe></section>
-</main><script src="网站资源/材料链接.js"></script><script src="网站资源/资源访问.js"></script><script src="网站资源/资料数据.js"></script><script src="网站资源/主站.js"></script>
-</body></html>
+  <section id="space" class="view space-view">
+    <iframe id="frame2d" class="space-frame active" title="隆福寺 2D 古今叠层地图"></iframe>
+    <iframe id="frame3d" class="space-frame" title="隆福寺 3D 古今建筑模型"></iframe>
+  </section>
+
+  <section id="overview" class="view page" hidden>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">空间与历史总述 · 1452—2026</p>
+        <h1>从皇家廊院到当代街区</h1>
+        <p>北京东四西北隅，一座五百余年数度重塑的城市空间样本。</p>
+      </div>
+    </div>
+
+    <div class="essay-grid">
+      <div class="essay-main">
+        <h2>一、区位与“廊院式”皇家佛刹格局</h2>
+        <p>大隆福寺位于北京东四路口西北、皇城东侧，明景泰三年（1452）敕建，次年落成。在空间形制上，隆福寺沿袭唐宋元遗制的<strong>“廊院式”</strong>布局：山门五间三券门居南，两侧接八字墙与东西腋门；入内经钟鼓楼与天王殿，东西两翼转角连廊向北贯通，将两对东西配殿纳入连续庑廊之中，在紧凑的院落尺度内（宽约 81 米、南北纵深约 260 米）依次排布七间重檐庑殿顶<strong>慈天广覆殿</strong>、五间单檐庑殿顶<strong>万善正觉殿</strong>、东西六角重檐御碑亭与三间重檐歇山顶<strong>毗卢殿</strong>——三殿后檐皆带明代高等级建筑特有的<strong>虎座抱厦</strong>，北抵法堂与东西并峙侧殿合围收口。穿过法堂往北，另有一座由垂花门、东西厢房、正殿（金刚殿）构成的独立后院，最北端以面阔七间的二层<strong>后罩楼</strong>及东西耳房贴近钱粮胡同收尾。</p>
+
+        <h2>二、古今空间精确叠压关系</h2>
+        <p>将《乾隆京城全图》与《北平庙宇调查》平面按街巷控制点配准至当代坐标系后，古刹中轴与今日街区并非简单的一一替代，而是呈现出清晰的错位与延续：</p>
+        <div class="table-wrap spatial-table">
+          <table>
+            <thead>
+              <tr><th>清代建筑 / 空间</th><th>当代对应位置</th><th>空间演变特征</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>山门殿（五间三券门）</td><td>隆福大厦南广场北口</td><td>1952 年曾挂“东四人民市场”匾，今为大厦南侧开放广场与南坊北通道口</td></tr>
+              <tr><td>天王殿、慈天广覆殿</td><td>隆福大厦主体基底</td><td>1901 年火灾焚毁后沦为庙市摊区与市场大棚，今被隆福大厦完整叠压</td></tr>
+              <tr><td>万善正觉殿（藻井原殿）</td><td>隆福寺北里南端红砖楼</td><td>位于隆福大厦以北约 24 米，并非大厦本体；明间天宫藻井今藏北京古代建筑博物馆</td></tr>
+              <tr><td>毗卢殿、法堂与伽蓝殿</td><td>隆福寺北里中南段</td><td>存至 1976 年唐山地震后落架拆除，今为文创园红砖与工业风改造街区</td></tr>
+              <tr><td>金刚殿、后院与七间后罩楼</td><td>北里北段至诺岸酒店</td><td>紧邻钱粮胡同南侧，最北端延续为当代街区北缘界面</td></tr>
+              <tr><td>东廊下 / 隆福寺街</td><td>人民市场东巷 / 隆福寺街</td><td>明清胡同与庙市商业肌理延续最完整，路名与步行尺度沿用至今</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、庙市、人民市场与城市更新</h2>
+        <p>清雍正、乾隆间隆福寺重修并划为雍和宫下院，同时发展为与西城护国寺并称“东庙”“西庙”的京师第一庙市，逢九逢十开市，书肆、古玩、百货与小吃云集。1901 年冬火灾烧毁天王殿与慈天广覆殿后，商业摊贩反而顺势占领前殿基址。1952 年元旦东四人民市场开业，南部建起营业大棚，北部万善正觉殿以北旧殿留作库房，直至 1976 年震后拆除。1988 年隆福大厦落成，1993 年失火后于 1998 年改扩建重开；2012 年启动的城市更新保留大厦主体并在顶层建起呼应旧寺意象的隆福文化中心，2019—2025 年一期北里与二期南坊、东院陆续开放，完成了从皇家寺院、市井庙市、百货商场到当代文化街区的空间轮回。</p>
+      </div>
+
+      <aside class="essay-side">
+        <figure class="side-fig">
+          <a href="材料/03_照片/场景照片/P823_隆福寺慈天广覆殿.jpg" target="_blank" rel="noopener"><img src="材料/03_照片/场景照片/P823_隆福寺慈天广覆殿.jpg" alt="19世纪末慈天广覆殿旧影"></a>
+          <figcaption><strong>19 世纪末 · 慈天广覆殿</strong>七间重檐庑殿顶与南内翔凤殿汉白玉雕栏，今对应隆福大厦北半部基底。</figcaption>
+        </figure>
+        <figure class="side-fig">
+          <a href="材料/03_照片/场景照片/P827_北京航拍中的隆福寺旧寺区.jpg" target="_blank" rel="noopener"><img src="材料/03_照片/场景照片/P827_北京航拍中的隆福寺旧寺区.jpg" alt="1950年代北京航拍中的隆福寺旧寺区"></a>
+          <figcaption><strong>1950 年代 · 航拍旧寺区</strong>南部已建东四人民市场大棚，北部万善正觉殿、毗卢殿、法堂与后罩楼仍完整可见。</figcaption>
+        </figure>
+        <figure class="side-fig">
+          <a href="材料/03_照片/场景照片/M05_改造后的隆福大厦鸟瞰_2020项目图.jpg" target="_blank" rel="noopener"><img src="材料/03_照片/场景照片/M05_改造后的隆福大厦鸟瞰_2020项目图.jpg" alt="更新后的隆福大厦与隆福寺北里"></a>
+          <figcaption><strong>当代 · 隆福大厦与北里</strong>大厦顶层以仿古组群呼应旧寺记忆，右侧六层红砖楼正处万善正觉殿原址。</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </section>
+
+  <section id="timeline" class="view page" hidden>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">1452—2025</p>
+        <h1>沿革时间表</h1>
+        <p>按寺院、市场、大厦和街区更新四个阶段浏览空间演变。</p>
+      </div>
+    </div>
+    <div id="timelineFilters" class="filters" aria-label="时间表阶段"></div>
+    <div id="timelineList"></div>
+  </section>
+</main>
+
+<script src="网站资源/资料数据.js"></script>
+<script src="网站资源/主站.js"></script>
+</body>
+</html>

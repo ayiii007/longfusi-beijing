@@ -1,1 +1,1 @@
-window.MAP_IMAGES={"original":"古图_original.jpg","enhanced":"古图_enhanced.jpg","reference":"古图_reference.jpg"};
+window.MAP_IMAGES={"original":"古图_original.jpg"};

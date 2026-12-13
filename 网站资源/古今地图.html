@@ -1,84 +1,966 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隆福寺｜古今地图对照</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隆福寺｜古今叠层地图</title>
 <style>
-:root{font-family:"Microsoft YaHei",sans-serif;color:#24302e;background:#f6f3eb;font-size:14px}*{box-sizing:border-box}body{margin:0}header{height:76px;display:flex;align-items:center;gap:22px;padding:12px 25px;border-bottom:1px solid #d6d4ca;background:#fffdf7}h1{font-size:24px;letter-spacing:2px;margin:0}header p{margin:4px 0;font-size:12px;color:#627069}a{color:#276457;text-decoration:none}main{display:grid;grid-template-columns:310px 1fr;height:calc(100vh - 76px)}aside{padding:20px;overflow:auto;border-right:1px solid #d6d4ca;background:#fffdf7}h2{font-size:15px;margin:20px 0 10px}h2:first-child{margin-top:0}select,button{font:inherit;border:1px solid #c2cbc3;border-radius:5px;background:#fffdf8;padding:8px;cursor:pointer}select{width:100%}button.active{background:#2e6255;color:white;border-color:#2e6255}.buttons{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}label{display:block;margin:11px 0;font-size:13px}input[type=range]{width:100%;accent-color:#936039}input[type=checkbox]{accent-color:#2e6255}small,.note{color:#65706a;line-height:1.8;font-size:12px}.tag{display:inline-block;font-size:11px;padding:3px 7px;border-radius:3px;background:#e7eee8;color:#395b4e}.stage{position:relative;min-width:0;overflow:hidden;background:#eeeee5}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.tools{position:absolute;top:16px;right:16px;display:flex;gap:5px}.compass{position:absolute;right:22px;top:68px;font-size:17px;color:#43564d;text-align:center}.coords{position:absolute;bottom:16px;left:18px;font-size:12px;background:#fffdf4e8;padding:8px 12px;border:1px solid #d6d4ca;border-radius:4px}.legend{position:absolute;bottom:16px;right:18px;background:#fffdf4e8;padding:8px 12px;font-size:12px;line-height:1.7;border:1px solid #d6d4ca}.divider{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#faf6e2;box-shadow:0 0 0 1px #53665b;pointer-events:none;display:none}.divider span{position:absolute;top:46%;left:-24px;width:50px;height:35px;background:#2e6255;color:white;border-radius:18px;text-align:center;line-height:35px}.divider b{position:absolute;top:15px;width:85px;font-size:12px;background:#fffdf4e8;padding:6px;font-weight:normal;white-space:nowrap}.divider .old{right:15px}.divider .new{left:15px}#detail{margin:14px 0;padding:13px;border:1px solid #d8dfd6;border-left:3px solid #8e5c39;line-height:1.8;background:#faf9f1;font-size:12px}#detail strong{font-size:15px}#places{display:grid;grid-template-columns:1fr 1fr;gap:5px}#places button{font-size:12px;padding:7px 2px}.warning{padding:9px 12px;background:#f4ead8;border-radius:5px;font-size:12px;line-height:1.8;margin-top:8px}.brand{margin-left:auto;white-space:nowrap}#loading{position:absolute;top:40%;left:40%;background:#fff;padding:14px;border-radius:5px}.advanced{margin-top:15px;border-top:1px solid #ddd;padding-top:10px}summary{cursor:pointer}.row{display:flex;gap:5px;align-items:center}.row input{width:74px;border:1px solid #ccc;padding:5px}.fit-info{margin-top:7px;color:#65706a;font-size:11px;line-height:1.7}
-@media(max-width:750px){header{height:auto;padding:12px 15px;gap:8px}h1{font-size:19px}header p{display:none}.brand{font-size:12px}main{height:auto;grid-template-columns:1fr}.stage{height:62vh;grid-row:1}aside{height:auto;border-right:0;padding:16px}#places{grid-template-columns:repeat(3,1fr)}.legend{font-size:10px;right:9px;bottom:55px}.coords{left:9px;bottom:10px;font-size:10px}.compass{font-size:14px}.tools{right:9px;top:9px}}
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#222e29;font-size:13px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#eeeee5}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:#eeeee5}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas.pointer{cursor:pointer}
 
-#places button.active{background:#8d5d37;color:#fff;border-color:#8d5d37}#places button.line{grid-column:1/-1}#detail .buttons button{font-size:12px;background:#fffdf7}dialog{padding:0;border:1px solid #a9b7a5;border-radius:8px;width:min(1180px,94vw);max-height:92vh;color:#29382e;background:#fffdf7;box-shadow:0 15px 80px #162b2260}dialog::backdrop{background:#17261ed0}.viewer-head{display:flex;align-items:start;justify-content:space-between;gap:15px;padding:17px 22px;border-bottom:1px solid #d5d9ce;position:sticky;top:0;background:#fffdf7;z-index:2}.viewer-head h2{font-size:21px;margin:0}.viewer-head p{font-size:12px;margin:6px 0 0;color:#637161}.viewer-head button{white-space:nowrap}.photo-view{padding:20px}.photo-view .image-wrap{text-align:center;background:#eae7df}.photo-view img{display:block;max-width:100%;height:min(54vh,540px);object-fit:contain;margin:auto}.photo-view .caption{font-size:13px;line-height:1.8;margin:12px 0}.photo-nav{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0}.stele-view{display:grid;grid-template-columns:38% 62%;height:min(72vh,730px)}.rubbing{overflow:auto;background:#e8e5dd;padding:18px}.rubbing img{width:100%;height:auto;display:block}.stele-text{overflow:auto;padding:20px 30px;white-space:pre-wrap;line-height:2.1;font-size:15px}.stele-links{font-size:12px;line-height:2;margin-bottom:12px}.stele-view .rubbing a{display:block}.viewer-head button:focus-visible,button:focus-visible{outline:3px solid #bc8a42;outline-offset:2px}@media(max-width:750px){dialog{width:96vw;max-height:94vh}.viewer-head{padding:12px}.viewer-head h2{font-size:18px}.photo-view{padding:12px}.photo-view img{height:auto;max-height:50vh}.stele-view{height:auto;display:block}.rubbing{max-height:35vh}.rubbing img{width:100%;max-width:450px;margin:auto}.stele-text{max-height:45vh;padding:16px;font-size:14px}}
-</style>
+.glass{background:rgba(255,253,248,.92);backdrop-filter:blur(12px);border:1px solid rgba(182,179,165,.72);box-shadow:0 8px 28px rgba(24,38,31,.14)}
 
-<style>main{height:100vh}#places{max-height:210px;overflow:auto;align-content:start;padding-right:3px}#detail{scroll-margin:12px}@media(max-width:750px){main{height:auto}.stage{height:420px;min-height:360px}#places{max-height:260px}}</style><main><aside>
-<h2>历史图层</h2><select id="layer"></select><div class="warning" id="layerNote">历史建筑为古图约位；街巷可对应，殿宇不作实测定位。</div>
-<h2>比较方式</h2><div class="buttons"><button data-mode="overlay" class="active">叠加</button><button data-mode="swipe">左右对照</button><button data-mode="old">只看古图</button><button data-mode="new">只看今图</button></div>
-<label id="alphaLabel">古图透明度 <span id="alphaValue">20%</span><input id="alpha" type="range" min="0" max="100" value="20"></label><label id="swipeLabel" style="display:none">对照分界 <input id="swipe" type="range" min="0" max="100" value="50"></label>
-<label><input type="checkbox" id="roads" checked> 显示现代道路</label><label><input type="checkbox" id="buildings" checked> 显示现代建筑轮廓</label><label><input type="checkbox" id="markers" checked> 显示地点与约位范围</label>
-<h2>找一个地点</h2><div id="places"></div><div id="detail">点击地点或整条隆福寺街，查看地点介绍、图片与碑文。</div>
-<p class="note">拖动平移，滚轮缩放。古图点选取屋顶图形中心；周围淡色圆圈提示约位，不表示历史地界。</p>
-<details class="advanced"><summary>位置微调与配准说明</summary><p class="note">需要自己核对时，可以临时平移历史图层。这里的移动只影响古图和古图地点，现代道路保持固定。</p><div class="row">东西 <input id="dx" type="number" value="0" step="1"> 米</div><div class="row">南北 <input id="dy" type="number" value="0" step="1"> 米</div><div class="buttons"><button id="resetShift">清除微调</button><button id="saveParams">下载本次参数</button></div><p class="fit-info" id="fitInfo"></p><a href="../材料/04_地图与空间/配准与核对/配准说明与地点对照.txt">配准过程、控制点与使用范围 ↗</a><br><a href="../材料/04_地图与空间/配准与核对/配准参数与控制点.json">原始参数和独立核对点 ↗</a></details>
-<p class="note map-credit">古图：乾隆京城全图1940年复制本扫描；参考配准：中央研究院人社中心 GIS 专题中心。今图：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors，ODbL</a>（2026-10-11下载）。<br><a href="../查证资料/index.html#map" target="_blank" rel="noopener">地图依据与完整图源 ↗</a></p></aside><section class="stage"><canvas id="map" aria-label="隆福寺古今地图，可拖动缩放"></canvas><div id="loading">正在载入本地图像…</div><div class="tools"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="缩小">－</button><button id="home">隆福寺</button><button id="wide">周边</button><button id="export">保存画面</button></div><div class="compass">↑<br>N</div><div class="divider" id="divider"><b class="old">古图</b><span>↔</span><b class="new">今图</b></div><div class="coords" id="coords">移动鼠标可查看经纬度</div><div class="legend"><span style="color:#2e6958">━━</span> 现代街巷　<span style="color:#875334">●</span> 旧寺约位<br><span style="color:#b3bdaf">▧</span> 现代建筑　<span id="scaleText"></span></div></section></main>
-<dialog id="viewer"><div class="viewer-head"><div><h2 id="viewerTitle"></h2><p id="viewerMeta"></p></div><button id="closeViewer" aria-label="关闭查看窗口">关闭 ×</button></div><div id="viewerBody"></div></dialog><script src="材料链接.js"></script><script src="资源访问.js"></script><script src="地图图像.js"></script><script src="地图数据.js"></script><script>
-const D=MAP_DATA,$=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1,cx=955,cy=705,zoom=1.4,mode='overlay',selected=null,drag=null,swipeDragging=false;const imgs={};
-$('layerNote').textContent='清晰版经过大模型处理，部分文字和细部改变；请切换原扫描核对。殿宇仍为约位。';
-for(const l of D.layers){const o=document.createElement('option');o.value=l.id;o.textContent=l.name;$('layer').append(o);const im=new Image;im.src=MAP_IMAGES[l.id];im.onload=()=>{imgs[l.id]=im;draw();$('loading').style.display='none'};im.onerror=()=>{$('loading').textContent='图像未载入，请保留整个资料文件夹后再打开。'};}
-const screen=(p)=>[(p[0]-cx)*zoom+W/2,(p[1]-cy)*zoom+H/2],world=(x,y)=>[(x-W/2)/zoom+cx,(y-H/2)/zoom+cy];const shift=()=>[(+$('dx').value||0)/D.mpp,-(+$('dy').value||0)/D.mpp];
-function path(points){ctx.beginPath();points.forEach((p,i)=>{const s=screen(p);i?ctx.lineTo(...s):ctx.moveTo(...s)});}
-function modern(){ctx.fillStyle='#f1f2e9';ctx.fillRect(0,0,W,H);for(const a of D.areas){path(a.pts);ctx.fillStyle=a.tags.leisure||a.tags.landuse==='grass'?'#dce6d2':a.tags.natural==='water'?'#c7dce2':'#e6e9df';ctx.fill();}if($('buildings').checked)for(const b of D.buildings){path(b.pts);ctx.fillStyle='#d5ddce';ctx.fill();ctx.strokeStyle='#b0bdaa';ctx.lineWidth=.7;ctx.stroke();}if($('roads').checked)roads(false);}
+/* Top-left collapsible minimal floating panel */
+.ctrl-panel{position:absolute;top:14px;left:14px;width:248px;border-radius:11px;z-index:12;overflow:hidden;transition:width .18s}
+.ctrl-panel.collapsed{width:auto}
+.ctrl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-bottom:1px solid rgba(210,208,196,.7);cursor:pointer;user-select:none}
+.ctrl-panel.collapsed .ctrl-head{border-bottom:0}
+.ctrl-head strong{font-size:12.5px;color:#25352e;letter-spacing:.02em}
+.ctrl-toggle{border:0;background:transparent;color:#4e5e56;font-size:13px;cursor:pointer;padding:0 3px;line-height:1}
+.ctrl-body{padding:10px 11px 11px;display:flex;flex-direction:column;gap:9px}
+.ctrl-panel.collapsed .ctrl-body{display:none}
 
-const importantRoads=new Set(['钱粮胡同','隆福寺街','美术馆东街','东四西大街','连丰胡同','东四北大街','人民市场东巷','人民市场西巷','崔府夹道','轿子胡同']);
-const roadGroups=new Map;for(const r of D.roads){if(r.name&&r.tags.area!=='yes'){if(!roadGroups.has(r.name))roadGroups.set(r.name,[]);roadGroups.get(r.name).push(r)}}
-const nodeRoads=new Map;for(const r of D.roads){if(r.tags.area==='yes')continue;for(const p of r.pts){const k=p.map(v=>v.toFixed(2)).join(',');if(!nodeRoads.has(k))nodeRoads.set(k,{p,ids:new Set});nodeRoads.get(k).ids.add(r.name||r.id)}}
-const intersections=[...nodeRoads.values()].filter(n=>n.ids.size>1).map(n=>n.p);let visibleRoadLabels=[];
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#ebe8dd;padding:3px;border-radius:8px;gap:2px}
+.seg button{font:inherit;font-size:11.5px;font-weight:600;border:0;border-radius:6px;background:transparent;color:#4c5a53;padding:5px 2px;cursor:pointer;transition:.15s}
+.seg button:hover{color:#1f3029}
+.seg button.active{background:#2c5e50;color:#fff;box-shadow:0 1px 4px rgba(44,94,80,.28)}
 
-function straightRuns(pts){const runs=[];let start=0;for(let j=2;j<pts.length;j++){const a=pts[start],b=pts[j-1],c=pts[j],dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-b[0],ey=c[1]-b[1];const norm=Math.hypot(dx,dy)*Math.hypot(ex,ey);if(norm&&(dx*ex+dy*ey)/norm<.88){runs.push([a,b]);start=j-1;}}if(pts.length>1)runs.push([pts[start],pts[pts.length-1]]);return runs;}
-function clipLabelRun(a,b){let lo=0,hi=1;const dx=b[0]-a[0],dy=b[1]-a[1];for(const [start,delta,min,max] of [[a[0],dx,9,W-9],[a[1],dy,9,H-90]]){if(Math.abs(delta)<1e-6){if(start<min||start>max)return null;}else{const t1=(min-start)/delta,t2=(max-start)/delta;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));if(lo>hi)return null;}}return [[a[0]+lo*dx,a[1]+lo*dy],[a[0]+hi*dx,a[1]+hi*dy]];}
+.field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#4f5e57}
+.field-row{display:flex;align-items:center;justify-content:space-between}
+.field select{font:inherit;font-size:12px;border:1px solid #cbd2ca;border-radius:6px;background:#fffdf8;color:#24302e;padding:5px 7px;width:100%}
+.field input[type=range]{width:100%;margin:0;accent-color:#8d5530}
 
-function roadLabels(){
- visibleRoadLabels=[];const occupied=[];const groups=[...roadGroups].sort((a,b)=>Number(importantRoads.has(b[0]))-Number(importantRoads.has(a[0]))||a[0].localeCompare(b[0],'zh'));
- const cross=intersections.map(screen).filter(p=>p[0]>-30&&p[0]<W+30&&p[1]>-30&&p[1]<H+30);
- for(const [name,rs] of groups){const font=importantRoads.has(name)?13:12;ctx.font=`${font}px Microsoft YaHei`;let candidates=[];
-  for(const r of rs){for(const run of straightRuns(r.pts)){const clipped=clipLabelRun(screen(run[0]),screen(run[1]));if(!clipped)continue;const [a,b]=clipped,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);const vertical=Math.abs(dy)>Math.abs(dx)*1.3;const textLen=vertical?name.length*(font+1):ctx.measureText(name).width;if(len<textLen+12)continue;
-   for(const t of [.5,.36,.64,.24,.76]){const x=a[0]+dx*t+(vertical?(name==='人民市场东巷'?22:12):0),y=a[1]+dy*t+(vertical?0:-12);const w=vertical?font+4:textLen+6,h=vertical?textLen:font+6;const rect={x:x-w/2,y:y-h/2,w,h};if(rect.x<8||rect.y<8||rect.x+w>W-8||rect.y+h>H-80)continue;
-    const nearCross=cross.some(p=>p[0]>rect.x-8&&p[0]<rect.x+w+8&&p[1]>rect.y-8&&p[1]<rect.y+h+8);
-    const clash=occupied.some(q=>rect.x<q.x+q.w+6&&rect.x+w+6>q.x&&rect.y<q.y+q.h+6&&rect.y+h+6>q.y);
-    if(!clash)candidates.push({x,y,vertical,rect,score:len-Math.abs(t-.5)*30-(nearCross?100000:0)});
-   }
-  }}
-  if(!candidates.length)continue;const c=candidates.sort((a,b)=>b.score-a.score)[0];occupied.push(c.rect);visibleRoadLabels.push({name,vertical:c.vertical,rect:c.rect});ctx.font=`${font}px Microsoft YaHei`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeStyle='#fffef7';ctx.lineWidth=3;ctx.fillStyle='#245c49';
-  if(c.vertical){[...name].forEach((ch,k)=>{const y=c.y+(k-(name.length-1)/2)*(font+1);ctx.strokeText(ch,c.x,y);ctx.fillText(ch,c.x,y)})}else{ctx.strokeText(name,c.x,c.y);ctx.fillText(name,c.x,c.y)}
- }ctx.textBaseline='alphabetic';
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px;padding-top:2px;border-top:1px solid rgba(210,208,196,.55)}
+.checks label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#32423b;cursor:pointer;user-select:none}
+.checks input{accent-color:#2c5e50;margin:0}
+
+/* Top-right uniform single-row pill toolbar */
+.tools{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:999px;z-index:12}
+.tools button{font:inherit;font-size:12px;font-weight:600;border:0;border-radius:999px;background:transparent;color:#3b4b44;padding:6px 12px;cursor:pointer;transition:.15s;line-height:1}
+.tools button:hover{background:rgba(44,94,80,.1);color:#1d2e27}
+
+.compass{position:absolute;right:18px;top:60px;font-size:13px;font-weight:700;color:#43564d;text-align:center;text-shadow:0 0 4px #fff;pointer-events:none}
+.coords{position:absolute;bottom:14px;left:14px;font-size:11px;color:#516058;padding:5px 10px;border-radius:999px;z-index:10;pointer-events:none}
+.legend{position:absolute;bottom:14px;right:14px;font-size:11px;color:#46564f;padding:6px 11px;border-radius:999px;z-index:10;display:flex;gap:10px;align-items:center;pointer-events:none}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.tile-notice{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#24302ed8;color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;display:none;z-index:15}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#efeee6;font-size:14px;color:#41524a;z-index:25}
+
+.divider{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#faf6e2;box-shadow:0 0 0 1px #53665b;pointer-events:none;display:none;z-index:9}
+.divider span{position:absolute;top:46%;left:-22px;width:46px;height:32px;background:#2c5e50;color:#fff;border-radius:16px;text-align:center;line-height:32px;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.divider b{position:absolute;top:58px;width:64px;font-size:11.5px;background:rgba(255,253,247,.92);padding:4px 6px;font-weight:600;white-space:nowrap;border-radius:5px;text-align:center;border:1px solid #d5d4c8}
+.divider .old{right:14px}
+.divider .new{left:14px}
+
+/* Instant cursor bottom-right rectangular popover card */
+.point-card{position:absolute;z-index:20;width:368px;max-width:calc(100vw - 24px);border-radius:10px;overflow:hidden;display:none;animation:popIn .14s ease-out}
+.point-card.open{display:block}
+@keyframes popIn{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.pc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 11px 7px;border-bottom:1px solid rgba(212,210,198,.75);background:rgba(248,245,237,.9)}
+.pc-title{font-size:13.5px;font-weight:700;color:#1e2d26;margin:0;line-height:1.35}
+.pc-sub{font-size:11px;color:#66746d;margin-top:2px}
+.pc-close{border:0;background:transparent;color:#5a6962;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:4px}
+.pc-close:hover{background:rgba(0,0,0,.07);color:#1d2b24}
+.pc-body{padding:9px 11px 11px}
+.pc-desc{margin:0 0 8px;font-size:12px;line-height:1.6;color:#3d4c45}
+
+.pc-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc-fig{border:1px solid #dcdad0;border-radius:7px;overflow:hidden;background:#fff}
+.pc-fig-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 7px;background:#f5f2e9;border-bottom:1px solid #e6e3d8;font-size:10.5px}
+.pill{font-weight:700;padding:1px 6px;border-radius:999px;font-size:10px}
+.pill.old{background:#efe1d1;color:#7d431e}
+.pill.new{background:#dcece5;color:#1f5e4b}
+.pc-mini-nav{display:inline-flex;align-items:center;gap:4px}
+.pc-mini-nav button{border:1px solid #c9cec6;background:#fff;border-radius:4px;font-size:10px;padding:1px 5px;cursor:pointer;line-height:1.2}
+.pc-mini-nav button:disabled{opacity:.35;cursor:default}
+.pc-img-wrap{height:128px;background:#e9e6dc;display:flex;align-items:center;justify-content:center;cursor:zoom-in;overflow:hidden}
+.pc-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.pc-img-wrap:hover img{transform:scale(1.03)}
+.pc-cap{padding:5px 7px;font-size:10.5px;color:#4e5d56;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pc-single .pc-img-wrap{height:175px}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;color:#67756e}
+.pc-foot button{font:inherit;font-size:11.5px;font-weight:600;border:1px solid #8d5530;background:#8d5530;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+.pc-foot button:hover{background:#754424}
+
+/* Lightbox modal for full-res & curtain compare */
+dialog{padding:0;border:1px solid #a9b7a5;border-radius:10px;width:min(1180px,95vw);max-height:92vh;color:#29382e;background:#fffdf7;box-shadow:0 18px 80px rgba(22,43,34,.45)}
+dialog::backdrop{background:rgba(20,34,26,.76)}
+.viewer-head{display:flex;align-items:start;justify-content:space-between;gap:14px;padding:13px 18px;border-bottom:1px solid #d5d9ce;background:#fffdf7}
+.viewer-head h2{font-size:17px;margin:0;color:#203028}
+.viewer-head p{font-size:12px;margin:4px 0 0;color:#637161}
+.viewer-head button{font:inherit;border:1px solid #c2cbc3;border-radius:6px;background:#fffdf8;padding:6px 11px;cursor:pointer}
+.viewer-tabs{display:flex;gap:6px;padding:9px 18px;border-bottom:1px solid #e4e6dc;background:#f7f5ed}
+.viewer-tabs button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #c5ccc4;background:#fff;cursor:pointer}
+.viewer-tabs button.active{background:#2c5e50;color:#fff;border-color:#2c5e50}
+.viewer-body{padding:16px 18px 20px;overflow:auto;max-height:calc(92vh - 115px)}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compare-pane{border:1px solid #dadcd2;border-radius:8px;overflow:hidden;background:#fff}
+.compare-pane-head{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:#f4f2ea;border-bottom:1px solid #e2e3da;font-size:12px}
+.compare-img-box{background:#ebe8df;height:min(48vh,430px);display:flex;align-items:center;justify-content:center}
+.compare-img-box img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.compare-pane-foot{padding:9px 11px;font-size:12px;line-height:1.6}
+.compare-pane-foot strong{font-size:13px;display:block;margin-bottom:2px}
+.curtain-wrap{position:relative;max-width:860px;margin:0 auto;background:#1e2622;border-radius:8px;overflow:hidden;user-select:none;aspect-ratio:4/3}
+.curtain-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.curtain-top{position:absolute;inset:0;overflow:hidden}
+.curtain-handle{position:absolute;top:0;bottom:0;width:3px;background:#fff9e6;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+.curtain-handle::after{content:"↔";position:absolute;top:50%;left:-18px;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#8d5530;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.curtain-badge{position:absolute;top:12px;padding:4px 9px;border-radius:4px;font-size:12px;background:rgba(24,34,29,.78);color:#fff;z-index:2}
+.curtain-badge.left{left:12px}
+.curtain-badge.right{right:12px}
+.curtain-controls{max-width:860px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+.single-full{text-align:center}
+.single-full img{max-width:100%;max-height:60vh;object-fit:contain;border-radius:6px;background:#eae7df}
+.single-full p{margin:10px 0 0;font-size:13px;color:#4a5851}
+@media(max-width:760px){
+  .ctrl-panel{width:224px}
+  .compare-grid{grid-template-columns:1fr}
+  .legend{display:none}
 }
-function roads(over){for(const r of D.roads){if(r.tags.area==='yes')continue;path(r.pts);const k=r.tags.highway;ctx.strokeStyle=over?'#32775dcc':'#fffdf1';ctx.lineWidth=(['primary','secondary','tertiary'].includes(k)?7:k==='footway'||k==='path'?2:4)*(over?.46:1)*Math.max(.6,Math.min(1.6,zoom));ctx.stroke();if(!over){ctx.strokeStyle='#b9c5b4';ctx.lineWidth=.6;ctx.stroke();}}roadLabels();}
-function highlightStreet(){const p=D.markers[selected];if(!p||p.geometry!=='line')return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';path(p.pts);ctx.strokeStyle='#fff9e5';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle='#d68722';ctx.lineWidth=6;ctx.stroke();for(const q of [p.pts[0],p.pts[p.pts.length-1]]){const a=screen(q);ctx.beginPath();ctx.arc(...a,5,0,Math.PI*2);ctx.fillStyle='#d68722';ctx.fill();ctx.strokeStyle='#fff9e5';ctx.lineWidth=2;ctx.stroke()}ctx.restore();}
+</style>
+</head>
+<body>
+<section class="stage" id="stage">
+  <canvas id="map" aria-label="隆福寺古今叠层地图，可拖动缩放"></canvas>
+  <div id="loading">正在载入地图…</div>
+  <div id="tileNotice" class="tile-notice"></div>
 
-function historical(alpha){const l=D.layers.find(a=>a.id===$('layer').value),im=imgs[l.id];if(!im)return;const [a,b,c,d,e,f]=l.matrix,[dx,dy]=shift();ctx.save();ctx.globalAlpha=alpha;ctx.transform(zoom,0,0,zoom,W/2-cx*zoom,H/2-cy*zoom);ctx.transform(a,b,c,d,e+dx,f+dy);ctx.drawImage(im,0,0);ctx.restore();}
+  <!-- Minimal Collapsible Top-Left Panel -->
+  <div class="ctrl-panel glass" id="ctrlPanel">
+    <div class="ctrl-head" id="ctrlToggleHead">
+      <strong>图层与底图</strong>
+      <button class="ctrl-toggle" id="ctrlToggleBtn" aria-label="折叠或展开控制面板">−</button>
+    </div>
+    <div class="ctrl-body">
+      <div class="seg" id="modeSeg">
+        <button data-mode="overlay" class="active">叠加</button>
+        <button data-mode="swipe">卷帘</button>
+        <button data-mode="old">古图</button>
+        <button data-mode="new">今图</button>
+      </div>
+      <div class="field" id="alphaWrap">
+        <div class="field-row"><span>乾隆全图透明度</span><span id="alphaValue">36%</span></div>
+        <input id="alpha" type="range" min="0" max="100" value="36">
+      </div>
+      <div class="field" id="swipeWrap" style="display:none">
+        <div class="field-row"><span>卷帘分界</span><span id="swipeValue">50%</span></div>
+        <input id="swipe" type="range" min="0" max="100" value="50">
+      </div>
+      <div class="field">
+        <label for="basemap">现代底图</label>
+        <select id="basemap">
+          <option value="vector" selected>离线矢量街区</option>
+          <option value="osm">在线街道底图</option>
+          <option value="sat">在线卫星影像</option>
+        </select>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="showPairs" checked> 古今对照</label>
+        <label><input type="checkbox" id="showPois" checked> 现代地标</label>
+        <label><input type="checkbox" id="showOld" > 旧寺建筑</label>
+        <label><input type="checkbox" id="showSurvey"> 实地轨迹</label>
+      </div>
+    </div>
+  </div>
 
-function points(){if(!$('markers').checked)return;const sh=shift(),occupied=[];const ordered=D.markers.map((p,i)=>({p,i})).sort((a,b)=>Number(b.i===selected)-Number(a.i===selected)||Number(a.p.minor||false)-Number(b.p.minor||false));for(const {p,i} of ordered){if(p.geometry==='line')continue;const s=screen(p.xy.map((v,j)=>v+(p.status==='古图图形约位'?sh[j]:0)));if(s[0]<-40||s[0]>W+40||s[1]<-40||s[1]>H+40)continue;if(p.status==='古图图形约位'){ctx.fillStyle='#a7703615';ctx.beginPath();ctx.arc(...s,20/D.mpp*zoom,0,Math.PI*2);ctx.fill()}ctx.beginPath();ctx.arc(...s,selected===i?7:5,0,Math.PI*2);ctx.fillStyle=p.status==='古图图形约位'?'#92582d':'#286954';ctx.fill();ctx.strokeStyle='#fffdf4';ctx.lineWidth=2;ctx.stroke();if((zoom>(p.minor?2.2:1.35))||selected===i){ctx.font='12px Microsoft YaHei';ctx.textAlign='left';const tw=ctx.measureText(p.name).width,left=p.labelSide==='left'||p.stele==='jingtai'||p.name.includes('今'),off=left?-tw-12:10;let chosen=null;for(const dy of [-7,15,-23,29]){const box={x:s[0]+off-3,y:s[1]+dy-13,w:tw+6,h:17};if(box.x<3||box.x+box.w>W-3||box.y<3||box.y+box.h>H-3)continue;if(!occupied.some(q=>box.x<q.x+q.w+3&&box.x+box.w+3>q.x&&box.y<q.y+q.h+3&&box.y+box.h+3>q.y)){chosen={box,dy};break}}if(chosen){occupied.push(chosen.box);ctx.strokeStyle='#fffdf4';ctx.lineWidth=3;ctx.strokeText(p.name,s[0]+off,s[1]+chosen.dy);ctx.fillStyle='#463d2a';ctx.fillText(p.name,s[0]+off,s[1]+chosen.dy)}}}}
+  <!-- Top-Right Uniform Single-Row Controls -->
+  <div class="tools glass">
+    <button id="zoomIn" aria-label="放大">＋</button>
+    <button id="zoomOut" aria-label="缩小">－</button>
+    <button id="home">隆福寺核心</button>
+    <button id="wide">周边全貌</button>
+  </div>
 
-function draw(){if(!W||!H)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(mode==='old'){ctx.fillStyle='#eee9dc';ctx.fillRect(0,0,W,H);historical(1);}else{modern();if(mode==='overlay'){historical(+$('alpha').value/100);if($('roads').checked)roads(true);}if(mode==='swipe'){ctx.save();ctx.beginPath();ctx.rect(0,0,W*+$('swipe').value/100,H);ctx.clip();historical(1);ctx.restore();}}highlightStreet();points();let len=100/D.mpp*zoom;ctx.strokeStyle='#495c51';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,H-62);ctx.lineTo(24+len,H-62);ctx.stroke();ctx.font='11px Microsoft YaHei';ctx.fillStyle='#495c51';ctx.textAlign='left';ctx.fillText('100 米',24,H-68);$('divider').style.display=mode==='swipe'?'block':'none';$('divider').style.left=$('swipe').value+'%';}
-function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=devicePixelRatio||1;canvas.width=W*dpr;canvas.height=H*dpr;draw();}new ResizeObserver(resize).observe(canvas);let initialView=true;new ResizeObserver(()=>{if(initialView&&W&&H){initialView=false;if(selected===null){cx=958;cy=711;zoom=Math.min(W/440,H/590);draw()}}}).observe(canvas);
+  <div class="compass">↑<br>N</div>
+  <div class="divider" id="divider"><b class="old">清代古图</b><span>↔</span><b class="new">当代街区</b></div>
+  <div class="coords glass" id="coords">点击地图点位直接查看古今影像</div>
+  <div class="legend glass">
+    <span><i style="background:linear-gradient(90deg,#9b582c 50%,#246b57 50%)"></i>古今对照点（1950s前↔今）</span>
+  </div>
 
-const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-let photoList=[],photoIndex=0;
-function openPhotos(marker){photoList=marker.photos||[];photoIndex=0;if(!photoList.length)return;showPhoto();$('viewer').showModal();}
-function showPhoto(){const p=D.photos[photoList[photoIndex]];$('viewerTitle').textContent=p.title;$('viewerMeta').textContent=p.date+' · '+p.photographer+' · '+p.sourceName;$('viewerBody').innerHTML=`<div class="photo-view"><div class="image-wrap"><a href="${esc(p.file)}" target="_blank"><img src="${esc(p.file)}" alt="${esc(p.title)}"></a></div><div class="photo-nav"><button id="prevPhoto" ${photoIndex===0?'disabled':''}>← 上一张</button><span>${photoIndex+1} / ${photoList.length}</span><button id="nextPhoto" ${photoIndex===photoList.length-1?'disabled':''}>下一张 →</button></div><p class="caption">${esc(p.caption)}${p.note?'<br>'+esc(p.note):''}${p.bookPage?'<br>书中第'+esc(p.bookPage)+'页 · <a href="'+esc(p.bookFile)+'#page='+esc(p.bookFilePage)+'" target="_blank" rel="noopener">查看原书扫描</a>':''}${p.license?'<br>许可：'+esc(p.license):''}</p><a href="${esc(p.file)}" target="_blank">打开完整图片 ↗</a>${/^https?:/.test(p.source)?' · <a href="'+esc(p.source)+'" target="_blank" rel="noopener">查看出处 ↗</a>':''}</div>`;$('prevPhoto').onclick=()=>{photoIndex--;showPhoto()};$('nextPhoto').onclick=()=>{photoIndex++;showPhoto()};}
-function openStele(key){const p=D.steles[key];$('viewerTitle').textContent=p.era+'《'+p.title+'》';$('viewerMeta').textContent=p.position+' · 拓片与碑文全文';$('viewerBody').innerHTML=`<div class="stele-view"><div class="rubbing"><div class="stele-links"><a href="${esc(p.rubbing)}" target="_blank">打开完整拓片 ↗</a><a href="${esc(p.textFile)}" target="_blank">打开碑文文本 ↗</a></div><a href="${esc(p.rubbing)}" target="_blank"><img src="${esc(p.rubbing)}" alt="${p.era}碑拓片"></a></div><article class="stele-text"></article></div>`;document.querySelector('.stele-text').textContent=p.text;$('viewer').showModal();}
-$('closeViewer').onclick=()=>$('viewer').close();$('viewer').addEventListener('click',e=>{if(e.target===$('viewer')){const r=$('viewer').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('viewer').close()}});
-function pick(i,move=true){selected=i;const p=D.markers[i];if(move){if(p.geometry==='line'){const xs=p.pts.map(p=>p[0]),ys=p.pts.map(p=>p[1]);cx=(Math.min(...xs)+Math.max(...xs))/2;cy=(Math.min(...ys)+Math.max(...ys))/2;zoom=Math.max(.5,Math.min((W-100)/(Math.max(...xs)-Math.min(...xs)+60),H/370,2));}else{cx=p.xy[0];cy=p.xy[1];zoom=Math.max(zoom,2);}}document.querySelectorAll('#places button').forEach((b,j)=>b.classList.toggle('active',i===j));let buttons='';if(p.photos?.length)buttons+=`<button id="viewPhotos">查看图片（${p.photos.length}）</button>`;if(p.stele)buttons+='<button id="viewStele">查看碑文</button>';
- $('detail').innerHTML=`<strong>${esc(p.name)}${p.alias?' · '+esc(p.alias):''}</strong><br><span class="tag">${esc(p.status==='古图图形约位'?'旧寺约位':p.geometry==='line'?'今天的街道':'今天的地点')}</span><p>${esc(p.note)}</p><div class="buttons">${buttons}</div>`;if($('viewPhotos'))$('viewPhotos').onclick=()=>openPhotos(p);if($('viewStele'))$('viewStele').onclick=()=>openStele(p.stele);draw();$('detail').scrollIntoView({block:'nearest'});}
+  <!-- Instant Cursor Bottom-Right Popover Card -->
+  <div class="point-card glass" id="pointCard" role="dialog" aria-live="polite"></div>
+</section>
 
-D.markers.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.name;if(p.geometry==='line')b.className='line';b.onclick=()=>pick(i);$('places').append(b);});
+<dialog id="viewer">
+  <div class="viewer-head">
+    <div>
+      <h2 id="viewerTitle"></h2>
+      <p id="viewerMeta"></p>
+    </div>
+    <button id="closeViewer">关闭 ×</button>
+  </div>
+  <div class="viewer-tabs" id="viewerTabs" style="display:none"></div>
+  <div class="viewer-body" id="viewerBody"></div>
+</dialog>
 
-for(const el of ['alpha','swipe','roads','buildings','markers','dx','dy'])$(el).oninput=()=>{$('alphaValue').textContent=$('alpha').value+'%';draw()};$('layer').value='enhanced';$('layer').onchange=()=>{$('layerNote').textContent=$('layer').value==='enhanced'?'清晰版经过大模型处理，部分文字和细部改变；请切换原扫描核对。殿宇仍为约位。':'历史建筑为古图约位；街巷可对应，殿宇不作实测定位。';draw()};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(a=>a.classList.toggle('active',a===b));$('alphaLabel').style.display=mode==='overlay'?'block':'none';$('swipeLabel').style.display=mode==='swipe'?'block':'none';draw()});
-function changeZoom(f,x=W/2,y=H/2){const p=world(x,y);zoom=Math.max(.35,Math.min(7,zoom*f));cx=p[0]-(x-W/2)/zoom;cy=p[1]-(y-H/2)/zoom;draw();}$('zoomIn').onclick=()=>changeZoom(1.25);$('zoomOut').onclick=()=>changeZoom(.8);$('home').onclick=()=>{cx=958;cy=711;zoom=Math.min(W/390,H/530);draw()};$('wide').onclick=()=>{cx=770;cy=730;zoom=Math.min(W/1100,H/900);draw()};$('resetShift').onclick=()=>{$('dx').value=$('dy').value=0;draw()};
-canvas.onwheel=e=>{e.preventDefault();const r=canvas.getBoundingClientRect();changeZoom(Math.exp(-e.deltaY*.001),e.clientX-r.left,e.clientY-r.top)};
-canvas.onpointerdown=e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;swipeDragging=mode==='swipe'&&Math.abs(x-W*+$('swipe').value/100)<22;drag={x:e.clientX,y:e.clientY,cx,cy,moved:false};canvas.setPointerCapture(e.pointerId);};
-canvas.onpointermove=e=>{const r=canvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,p=world(sx,sy),lon=(p[0]+D.origin[0])/D.N*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*(p[1]+D.origin[1])/D.N)))*180/Math.PI;$('coords').textContent=`${lon.toFixed(5)}° E · ${lat.toFixed(5)}° N`;if(drag){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;if(swipeDragging){$('swipe').value=Math.max(0,Math.min(100,sx/W*100));}else{cx=drag.cx-(e.clientX-drag.x)/zoom;cy=drag.cy-(e.clientY-drag.y)/zoom;}draw();}};
+<script src="地图图像.js"></script>
+<script src="地图数据.js"></script>
+<script>
+const D = MAP_DATA;
+const $ = id => document.getElementById(id);
+const canvas = $('map');
+const ctx = canvas.getContext('2d');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function segmentDistance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],v=dx*dx+dy*dy,t=v?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/v)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
-canvas.onpointerup=e=>{if(drag&&!drag.moved&&$('markers').checked){const r=canvas.getBoundingClientRect(),sh=shift(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,dist=18;D.markers.forEach((p,i)=>{if(p.geometry==='line')return;const s=screen(p.xy.map((v,j)=>v+(p.status==='古图图形约位'?sh[j]:0))),dd=Math.hypot(s[0]-x,s[1]-y);if(dd<dist){dist=dd;best=i}});if(best<0){const p=D.markers[0];for(let j=1;j<p.pts.length;j++){if(segmentDistance(x,y,screen(p.pts[j-1]),screen(p.pts[j]))<10){best=0;break}}}if(best>=0)pick(best,false);}drag=null;swipeDragging=false;};
+let W = 0, H = 0, dpr = 1;
+let cx = 965, cy = 735, zoom = 1.38;
+let mode = 'overlay';
+let basemapMode = 'vector';
+let selected = null; // { kind: 'pair'|'marker'|'waypoint', idx, oldIdx, newIdx, photoIdx, anchorX, anchorY }
+let drag = null, swipeDragging = false, moved = false;
+const imgs = {};
+const tileCache = new Map();
 
-canvas.onpointercancel=()=>{drag=null;swipeDragging=false};
-$('fitInfo').textContent=`6个街巷点的参考图拟合均方根差为 ${(D.fit.fit_rms_reference_pixels*D.mpp).toFixed(1)} 米；两个未参加拟合的图像点差约 ${D.checks.map(c=>(c.difference_pixels*D.mpp).toFixed(0)).join('、')} 米。这些数值不等于遗址实测精度。圆圈半径20米仅作约位提示。`;
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}$('saveParams').onclick=()=>download(new Blob([JSON.stringify({...D.fit,manual_shift_meters:[+$('dx').value,+$('dy').value]},null,2)],{type:'application/json'}),'隆福寺_本次配准参数.json');
-$('export').onclick=()=>{const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height+90*dpr;const c=out.getContext('2d');c.drawImage(canvas,0,0);c.fillStyle='#fffdf4';c.fillRect(0,canvas.height,out.width,90*dpr);c.scale(dpr,dpr);c.fillStyle='#253d32';c.font='18px Microsoft YaHei';c.fillText('隆福寺 · 古今地图对照',20,H+28);c.font='11px Microsoft YaHei';c.fillText('古图：乾隆京城全图1940复制本扫描；参考配准：中央研究院人社中心GIS专题中心。',20,H+49);c.fillText('今图：© OpenStreetMap contributors (ODbL)，2026-10-11下载。历史建筑为图形约位。',20,H+67);out.toBlob(b=>download(b,'隆福寺_古今对照.png'),'image/png')};
-window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='select-place')return;const i=D.markers.findIndex(p=>p.id===e.data.id);if(i>=0)pick(i)});new ResizeObserver(()=>parent.postMessage({type:'map-size',height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)},'*')).observe(document.querySelector('main'));parent.postMessage({type:'map-ready'},'*');</script></html>
+const baseLayer = D.layers.find(l => l.id === 'original') || D.layers[0];
+const oldImg = new Image();
+oldImg.src = MAP_IMAGES[baseLayer.id];
+oldImg.onload = () => { imgs[baseLayer.id] = oldImg; draw(); $('loading').style.display = 'none'; };
+oldImg.onerror = () => { $('loading').textContent = '图像未载入，请保持完整目录打开。'; };
+
+const screen = p => [(p[0] - cx) * zoom + W / 2, (p[1] - cy) * zoom + H / 2];
+const world = (x, y) => [(x - W / 2) / zoom + cx, (y - H / 2) / zoom + cy];
+
+function path(points) {
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    const s = screen(p);
+    i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]);
+  });
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+}
+
+// Online tile basemap
+let tileErrorCount = 0;
+function getTileUrl(kind, z, x, y) {
+  if (kind === 'sat') return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  const sub = ['a', 'b', 'c', 'd'][(x + y) & 3];
+  return `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`;
+}
+function drawOnlineTiles(kind) {
+  const rawZ = 17 + Math.log2(Math.max(0.25, zoom));
+  const tz = Math.max(15, Math.min(19, Math.round(rawZ)));
+  const scale = Math.pow(2, tz - 17);
+  const tileWorldSpan = 256 / scale;
+  const tl = world(0, 0), br = world(W, H);
+  const minTx = Math.floor((tl[0] + D.origin[0]) / tileWorldSpan);
+  const maxTx = Math.floor((br[0] + D.origin[0]) / tileWorldSpan);
+  const minTy = Math.floor((tl[1] + D.origin[1]) / tileWorldSpan);
+  const maxTy = Math.floor((br[1] + D.origin[1]) / tileWorldSpan);
+  let loadedAny = false;
+  for (let tx = minTx; tx <= maxTx; tx++) {
+    for (let ty = minTy; ty <= maxTy; ty++) {
+      const key = `${kind}/${tz}/${tx}/${ty}`;
+      let entry = tileCache.get(key);
+      if (!entry) {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        entry = { im, state: 'loading' };
+        tileCache.set(key, entry);
+        im.onload = () => { entry.state = 'ok'; tileErrorCount = 0; $('tileNotice').style.display = 'none'; draw(); };
+        im.onerror = () => {
+          entry.state = 'err';
+          if (++tileErrorCount >= 3 && basemapMode !== 'vector') {
+            $('tileNotice').textContent = '在线底图暂不可达，已显示离线矢量街区';
+            $('tileNotice').style.display = 'block';
+          }
+        };
+        im.src = getTileUrl(kind, tz, tx, ty);
+      }
+      if (entry.state === 'ok') {
+        loadedAny = true;
+        const s0 = screen([tx * tileWorldSpan - D.origin[0], ty * tileWorldSpan - D.origin[1]]);
+        const sz = tileWorldSpan * zoom + 0.6;
+        ctx.drawImage(entry.im, s0[0], s0[1], sz, sz);
+      }
+    }
+  }
+  return loadedAny;
+}
+
+const importantRoads = new Set([
+  '钱粮胡同','隆福寺街','美术馆东街','东四西大街','连丰胡同','东四北大街',
+  '人民市场东巷','人民市场西巷','崔府夹道','轿子胡同','喜福巷','瑞福巷'
+]);
+const roadGroups = new Map();
+for (const r of D.roads) {
+  if (r.name && r.tags.area !== 'yes') {
+    if (!roadGroups.has(r.name)) roadGroups.set(r.name, []);
+    roadGroups.get(r.name).push(r);
+  }
+}
+const buildingPalette = {
+  core_landmark: ['#e8dbc2', '#9e7c53'],
+  phase1: ['#eae2d1', '#b49b7a'],
+  phase2: ['#ede0cf', '#ba8f67'],
+  culture: ['#d2e2de', '#6f978e'],
+  commercial: ['#dde2d6', '#a8b5a1'],
+  office: ['#d7dfe3', '#97a7b0'],
+  normal: ['#d6ded0', '#aebba8'],
+};
+
+function straightRuns(pts) {
+  const runs = [];
+  let start = 0;
+  for (let j = 2; j < pts.length; j++) {
+    const a = pts[start], b = pts[j - 1], c = pts[j];
+    const dx = b[0] - a[0], dy = b[1] - a[1], ex = c[0] - b[0], ey = c[1] - b[1];
+    const norm = Math.hypot(dx, dy) * Math.hypot(ex, ey);
+    if (norm && (dx * ex + dy * ey) / norm < 0.88) { runs.push([a, b]); start = j - 1; }
+  }
+  if (pts.length > 1) runs.push([pts[start], pts[pts.length - 1]]);
+  return runs;
+}
+
+function drawModern() {
+  ctx.fillStyle = '#f2f2ea';
+  ctx.fillRect(0, 0, W, H);
+  let usedOnline = false;
+  if (basemapMode !== 'vector') usedOnline = drawOnlineTiles(basemapMode);
+  if (!usedOnline || basemapMode === 'vector') {
+    for (const a of D.areas) {
+      path(a.pts);
+      ctx.fillStyle = a.tags.leisure || a.tags.landuse === 'grass' ? '#d9e5ce'
+        : a.tags.natural === 'water' ? '#c5dce3' : '#e6e8de';
+      ctx.fill();
+    }
+    for (const b of D.buildings) {
+      path(b.pts);
+      const [fill, stroke] = buildingPalette[b.role || 'normal'] || buildingPalette.normal;
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = b.role && b.role !== 'normal' ? 1.15 : 0.7;
+      ctx.stroke();
+    }
+  }
+  const darkBg = basemapMode === 'sat' && usedOnline;
+  for (const r of D.roads) {
+    if (r.tags.area === 'yes') continue;
+    path(r.pts);
+    const k = r.tags.highway;
+    const isMajor = ['primary', 'secondary', 'tertiary'].includes(k);
+    const isPed = k === 'pedestrian' || k === 'footway' || k === 'path';
+    if (usedOnline) {
+      ctx.strokeStyle = darkBg ? 'rgba(255,244,205,0.5)' : 'rgba(42,112,88,0.55)';
+      ctx.lineWidth = (isMajor ? 4.5 : isPed ? 1.6 : 2.8) * 0.55 * Math.max(0.65, Math.min(1.5, zoom));
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = isMajor ? '#fffdf3' : isPed ? '#f8f2e1' : '#fffef8';
+      ctx.lineWidth = (isMajor ? 8 : isPed ? 2.6 : 4.6) * Math.max(0.6, Math.min(1.6, zoom));
+      ctx.stroke();
+      ctx.strokeStyle = isPed ? '#cbbda3' : '#b7c3b2';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+  }
+  drawRoadLabels(darkBg);
+}
+
+function drawRoadLabels(darkBg) {
+  const occupied = [];
+  const groups = [...roadGroups].sort((a, b) => Number(importantRoads.has(b[0])) - Number(importantRoads.has(a[0])));
+  for (const [name, rs] of groups) {
+    const isImp = importantRoads.has(name);
+    if (!isImp && zoom < 1.15) continue;
+    const font = isImp ? 12 : 10.5;
+    ctx.font = `${isImp ? '600 ' : ''}${font}px "Microsoft YaHei"`;
+    let best = null;
+    for (const r of rs) {
+      for (const run of straightRuns(r.pts)) {
+        const a = screen(run[0]), b = screen(run[1]);
+        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+        const vertical = Math.abs(dy) > Math.abs(dx) * 1.25;
+        const textLen = vertical ? name.length * (font + 1) : ctx.measureText(name).width;
+        if (len < textLen + 10) continue;
+        const x = (a[0] + b[0]) / 2 + (vertical ? 11 : 0);
+        const y = (a[1] + b[1]) / 2 + (vertical ? 0 : -10);
+        const w = vertical ? font + 4 : textLen + 6, h = vertical ? textLen : font + 6;
+        const rect = { x: x - w / 2, y: y - h / 2, w, h };
+        if (rect.x < 12 || rect.y < 12 || rect.x + w > W - 12 || rect.y + h > H - 56) continue;
+        if (occupied.some(q => rect.x < q.x + q.w + 6 && rect.x + w + 6 > q.x && rect.y < q.y + q.h + 6 && rect.y + h + 6 > q.y)) continue;
+        if (!best || len > best.len) best = { x, y, vertical, rect, len };
+      }
+    }
+    if (!best) continue;
+    occupied.push(best.rect);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = darkBg ? 'rgba(18,28,23,0.85)' : '#fffef7';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = darkBg ? '#f5eedc' : '#215745';
+    if (best.vertical) {
+      [...name].forEach((ch, k) => {
+        const yy = best.y + (k - (name.length - 1) / 2) * (font + 1);
+        ctx.strokeText(ch, best.x, yy);
+        ctx.fillText(ch, best.x, yy);
+      });
+    } else {
+      ctx.strokeText(name, best.x, best.y);
+      ctx.fillText(name, best.x, best.y);
+    }
+  }
+}
+
+function drawOldMap(alpha) {
+  const im = imgs[baseLayer.id];
+  if (!im) return;
+  const [a, b, c, d, e, f] = baseLayer.matrix;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.transform(zoom, 0, 0, zoom, W / 2 - cx * zoom, H / 2 - cy * zoom);
+  ctx.transform(a, b, c, d, e, f);
+  ctx.drawImage(im, 0, 0);
+  ctx.restore();
+}
+
+function placePointLabel(text, s, occupied, preferLeft, color, bold, pill) {
+  ctx.font = `${bold ? '700 ' : '600 '}${pill ? 11.5 : 11}px "Microsoft YaHei"`;
+  const tw = ctx.measureText(text).width;
+  const padX = pill ? 7 : 3;
+  const w = tw + padX * 2, h = pill ? 20 : 16;
+  const x = preferLeft ? s[0] - 12 - w : s[0] + 12;
+  const y = s[1] - h / 2;
+  const box = { x, y, w, h };
+  if (!bold && occupied.some(q => box.x < q.x + q.w + 4 && box.x + w + 4 > q.x && box.y < q.y + q.h + 4 && box.y + h + 4 > q.y)) return;
+  occupied.push(box);
+  ctx.save();
+  if (pill) {
+    ctx.fillStyle = bold ? '#2c5e50' : 'rgba(255,253,247,0.92)';
+    ctx.strokeStyle = bold ? '#2c5e50' : 'rgba(130,104,76,0.55)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x, y, w, h, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = bold ? '#fff' : color;
+  } else {
+    ctx.strokeStyle = 'rgba(255,253,247,0.94)';
+    ctx.lineWidth = 3;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.strokeText(text, x + padX, s[1]);
+    ctx.fillStyle = color;
+  }
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + padX, s[1] + 0.5);
+  ctx.restore();
+}
+
+function drawModernZones(occupied) {
+  if (!$('showPois').checked || mode === 'old') return;
+  const darkBg = basemapMode === 'sat';
+  for (const z of (D.modernZones || [])) {
+    if (z.tier === 1 && zoom < 0.6) continue;
+    if (z.tier === 2 && zoom < 1.15) continue;
+    const s = screen(z.xy);
+    if (s[0] < -40 || s[0] > W + 40 || s[1] < -20 || s[1] > H + 20) continue;
+    ctx.font = `600 ${z.tier === 1 ? 11.5 : 10.5}px "Microsoft YaHei"`;
+    const tw = ctx.measureText(z.name).width;
+    const box = { x: s[0] - tw / 2 - 5, y: s[1] - 9, w: tw + 10, h: 18 };
+    if (occupied.some(q => box.x < q.x + q.w + 5 && box.x + box.w + 5 > q.x && box.y < q.y + q.h + 5 && box.y + box.h + 5 > q.y)) continue;
+    occupied.push(box);
+    ctx.save();
+    ctx.fillStyle = darkBg ? 'rgba(24,32,29,0.78)' : 'rgba(255,253,247,0.82)';
+    ctx.strokeStyle = 'rgba(92,108,100,0.45)';
+    ctx.lineWidth = 0.9;
+    roundRect(ctx, box.x, box.y, box.w, box.h, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = darkBg ? '#f4efe2' : '#4a5a52';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(z.name, s[0], s[1] + 0.5);
+    ctx.restore();
+  }
+}
+
+function drawSurveyTrack(occupied) {
+  if (!$('showSurvey').checked || !D.survey?.track?.length) return;
+  const pts = D.survey.track;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  path(pts);
+  ctx.strokeStyle = 'rgba(255,253,245,0.88)';
+  ctx.lineWidth = 5.5;
+  ctx.stroke();
+  path(pts);
+  ctx.strokeStyle = '#c84b31';
+  ctx.lineWidth = 2.8;
+  ctx.stroke();
+  ctx.restore();
+
+  for (let i = 0; i < (D.survey.waypoints || []).length; i++) {
+    const w = D.survey.waypoints[i];
+    const isSel = selected?.kind === 'waypoint' && selected.idx === i;
+    const s = screen(w.xy);
+    if (s[0] < -20 || s[0] > W + 20 || s[1] < -20 || s[1] > H + 20) continue;
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], isSel ? 11 : 8, 0, Math.PI * 2);
+    ctx.fillStyle = isSel ? '#8c2010' : '#c84b31';
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 9.5px "Microsoft YaHei"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(w.seq), s[0], s[1] + 0.5);
+    if (isSel || zoom >= 2.2) placePointLabel(`${w.seq}. ${w.name}`, s, occupied, false, '#7d2214', isSel, false);
+  }
+}
+
+function drawOldMarkers(occupied) {
+  if (!$('showOld').checked) return;
+  for (let i = 0; i < D.markers.length; i++) {
+    const m = D.markers[i];
+    if (m.geometry === 'line') continue;
+    const isSel = selected?.kind === 'marker' && selected.idx === i;
+    const s = screen(m.xy);
+    if (s[0] < -30 || s[0] > W + 30 || s[1] < -30 || s[1] > H + 30) continue;
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], isSel ? 7.5 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#92582d';
+    ctx.fill();
+    ctx.strokeStyle = '#fffdf4';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (isSel || zoom >= 1.15) placePointLabel(m.name, s, occupied, m.labelSide === 'left', '#5a3a1e', isSel, false);
+  }
+}
+
+function drawPairs(occupied) {
+  if (!$('showPairs').checked || !D.pairs) return;
+  for (let i = 0; i < D.pairs.length; i++) {
+    const pr = D.pairs[i];
+    const isSel = selected?.kind === 'pair' && selected.idx === i;
+    const s = screen(pr.xy);
+    if (s[0] < -30 || s[0] > W + 30 || s[1] < -30 || s[1] > H + 30) continue;
+    const r = isSel ? 11 : 8.5;
+    if (isSel) {
+      ctx.beginPath();
+      ctx.arc(s[0], s[1], 18, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(141,85,48,0.22)';
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], r, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.fillStyle = '#9b582c';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], r, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.fillStyle = '#246b57';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = isSel ? 2.6 : 2;
+    ctx.stroke();
+    placePointLabel(pr.name.split(' · ')[0], s, occupied, i % 2 === 1, '#2b241b', isSel, true);
+  }
+}
+
+function draw() {
+  if (!W || !H) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const alpha = +$('alpha').value / 100;
+  const swipePct = +$('swipe').value / 100;
+
+  if (mode === 'old') {
+    ctx.fillStyle = '#e7e2d3';
+    ctx.fillRect(0, 0, W, H);
+    drawOldMap(1);
+  } else if (mode === 'new') {
+    drawModern();
+  } else if (mode === 'swipe') {
+    const splitX = W * swipePct;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, splitX, H); ctx.clip();
+    ctx.fillStyle = '#e7e2d3'; ctx.fillRect(0, 0, W, H);
+    drawOldMap(1);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(splitX, 0, W - splitX, H); ctx.clip();
+    drawModern();
+    ctx.restore();
+    $('divider').style.display = 'block';
+    $('divider').style.left = splitX + 'px';
+  } else {
+    drawModern();
+    drawOldMap(alpha);
+  }
+  if (mode !== 'swipe') $('divider').style.display = 'none';
+
+  const occupied = [];
+  drawPairs(occupied);
+  drawOldMarkers(occupied);
+  drawSurveyTrack(occupied);
+  drawModernZones(occupied);
+}
+
+// Hit testing for clickable points
+function hitTest(mx, my) {
+  let best = null, bestD = 18;
+  if ($('showPairs').checked && D.pairs) {
+    D.pairs.forEach((pr, idx) => {
+      const s = screen(pr.xy);
+      const d = Math.hypot(s[0] - mx, s[1] - my);
+      if (d < bestD) { bestD = d; best = { kind: 'pair', idx }; }
+    });
+  }
+  if (!best && $('showSurvey').checked && D.survey?.waypoints) {
+    D.survey.waypoints.forEach((w, idx) => {
+      const s = screen(w.xy);
+      const d = Math.hypot(s[0] - mx, s[1] - my);
+      if (d < 16 && d < bestD) { bestD = d; best = { kind: 'waypoint', idx }; }
+    });
+  }
+  if (!best && $('showOld').checked) {
+    D.markers.forEach((m, idx) => {
+      if (m.geometry === 'line') return;
+      const s = screen(m.xy);
+      const d = Math.hypot(s[0] - mx, s[1] - my);
+      if (d < 15 && d < bestD) { bestD = d; best = { kind: 'marker', idx }; }
+    });
+  }
+  return best;
+}
+
+// Render instant cursor-bottom-right rectangular card with photos immediately visible
+const card = $('pointCard');
+function positionCard(x, y) {
+  card.classList.add('open');
+  const cw = card.offsetWidth || 368;
+  const ch = card.offsetHeight || 280;
+  let left = x + 14;
+  let top = y + 14;
+  if (left + cw > W - 12) left = Math.max(12, x - cw - 14);
+  if (top + ch > H - 12) top = Math.max(12, H - ch - 12);
+  card.style.left = left + 'px';
+  card.style.top = top + 'px';
+}
+
+function closeCard() {
+  selected = null;
+  card.classList.remove('open');
+  draw();
+}
+
+function renderCard() {
+  if (!selected) { card.classList.remove('open'); return; }
+  if (selected.kind === 'pair') {
+    const pr = D.pairs[selected.idx];
+    const po = D.photos[pr.oldPhotos[selected.oldIdx]];
+    const pn = D.photos[pr.newPhotos[selected.newIdx]];
+    card.innerHTML = `
+      <div class="pc-head">
+        <div>
+          <h3 class="pc-title">${esc(pr.name)}</h3>
+          <div class="pc-sub">${esc(pr.subtitle)}</div>
+        </div>
+        <button class="pc-close" id="pcClose" aria-label="关闭">×</button>
+      </div>
+      <div class="pc-body">
+        <p class="pc-desc">${esc(pr.summary)}</p>
+        <div class="pc-pair">
+          <div class="pc-fig">
+            <div class="pc-fig-bar">
+              <span class="pill old">古 · ${esc(po.date || '历史旧照')}</span>
+              <div class="pc-mini-nav">
+                <button id="pcOldPrev" ${selected.oldIdx === 0 ? 'disabled' : ''}>‹</button>
+                <span>${selected.oldIdx + 1}/${pr.oldPhotos.length}</span>
+                <button id="pcOldNext" ${selected.oldIdx >= pr.oldPhotos.length - 1 ? 'disabled' : ''}>›</button>
+              </div>
+            </div>
+            <div class="pc-img-wrap" id="pcZoomOld" title="点击放大对照"><img src="${esc(po.file)}" alt="${esc(po.title)}"></div>
+            <div class="pc-cap" title="${esc(po.title)}">${esc(po.title)}</div>
+          </div>
+          <div class="pc-fig">
+            <div class="pc-fig-bar">
+              <span class="pill new">今 · 实地实拍</span>
+              <div class="pc-mini-nav">
+                <button id="pcNewPrev" ${selected.newIdx === 0 ? 'disabled' : ''}>‹</button>
+                <span>${selected.newIdx + 1}/${pr.newPhotos.length}</span>
+                <button id="pcNewNext" ${selected.newIdx >= pr.newPhotos.length - 1 ? 'disabled' : ''}>›</button>
+              </div>
+            </div>
+            <div class="pc-img-wrap" id="pcZoomNew" title="点击放大对照"><img src="${esc(pn.file)}" alt="${esc(pn.title)}"></div>
+            <div class="pc-cap" title="${esc(pn.title)}">${esc(pn.title)}</div>
+          </div>
+        </div>
+        <div class="pc-foot">
+          <span>点击图片可放大或卷帘对比</span>
+          <button id="pcOpenModal">大图 / 卷帘对照</button>
+        </div>
+      </div>`;
+    $('pcClose').onclick = closeCard;
+    $('pcOldPrev').onclick = () => { selected.oldIdx--; renderCard(); };
+    $('pcOldNext').onclick = () => { selected.oldIdx++; renderCard(); };
+    $('pcNewPrev').onclick = () => { selected.newIdx--; renderCard(); };
+    $('pcNewNext').onclick = () => { selected.newIdx++; renderCard(); };
+    $('pcZoomOld').onclick = () => openPairModal(pr, selected.oldIdx, selected.newIdx, 'side');
+    $('pcZoomNew').onclick = () => openPairModal(pr, selected.oldIdx, selected.newIdx, 'side');
+    $('pcOpenModal').onclick = () => openPairModal(pr, selected.oldIdx, selected.newIdx, 'curtain');
+  } else {
+    const isWp = selected.kind === 'waypoint';
+    const item = isWp ? D.survey.waypoints[selected.idx] : D.markers[selected.idx];
+    const pids = (item.photos || []).filter(id => D.photos[id]);
+    const pIdx = Math.min(selected.photoIdx || 0, Math.max(0, pids.length - 1));
+    const ph = pids.length ? D.photos[pids[pIdx]] : null;
+    card.innerHTML = `
+      <div class="pc-head">
+        <div>
+          <h3 class="pc-title">${isWp ? `${item.seq}. ` : ''}${esc(item.name)}</h3>
+          <div class="pc-sub">${esc(isWp ? (item.time || '实地踏勘点位') : (item.status || '旧寺建筑点位'))}</div>
+        </div>
+        <button class="pc-close" id="pcClose" aria-label="关闭">×</button>
+      </div>
+      <div class="pc-body pc-single">
+        ${item.desc || item.note ? `<p class="pc-desc">${esc(item.desc || item.note)}</p>` : ''}
+        ${ph ? `
+          <div class="pc-fig">
+            <div class="pc-fig-bar">
+              <span class="pill ${isWp ? 'new' : 'old'}">${esc(ph.date || (isWp ? '实地实拍' : '历史影像'))}</span>
+              ${pids.length > 1 ? `<div class="pc-mini-nav">
+                <button id="pcPhPrev" ${pIdx === 0 ? 'disabled' : ''}>‹</button>
+                <span>${pIdx + 1}/${pids.length}</span>
+                <button id="pcPhNext" ${pIdx >= pids.length - 1 ? 'disabled' : ''}>›</button>
+              </div>` : ''}
+            </div>
+            <div class="pc-img-wrap" id="pcZoomSingle" title="点击查看大图"><img src="${esc(ph.file)}" alt="${esc(ph.title)}"></div>
+            <div class="pc-cap" title="${esc(ph.title)}">${esc(ph.title)}</div>
+          </div>` : `<div class="pc-sub">该点位暂无对应历史照片。</div>`}
+      </div>`;
+    $('pcClose').onclick = closeCard;
+    if ($('pcPhPrev')) $('pcPhPrev').onclick = () => { selected.photoIdx = pIdx - 1; renderCard(); };
+    if ($('pcPhNext')) $('pcPhNext').onclick = () => { selected.photoIdx = pIdx + 1; renderCard(); };
+    if ($('pcZoomSingle')) $('pcZoomSingle').onclick = () => openSingleModal(item.name, ph);
+  }
+  positionCard(selected.anchorX, selected.anchorY);
+}
+
+// Lightbox modal
+let modalState = null;
+function openPairModal(pair, oldIdx, newIdx, tab = 'side') {
+  modalState = { kind: 'pair', pair, oldIdx, newIdx, tab, curtainPct: 50 };
+  $('viewerTitle').textContent = pair.name;
+  $('viewerMeta').textContent = pair.subtitle;
+  $('viewerTabs').style.display = 'flex';
+  $('viewerTabs').innerHTML = `
+    <button data-tab="side" class="${tab === 'side' ? 'active' : ''}">左右并排对照</button>
+    <button data-tab="curtain" class="${tab === 'curtain' ? 'active' : ''}">拖动卷帘对照</button>`;
+  $('viewerTabs').querySelectorAll('button').forEach(b => {
+    b.onclick = () => { modalState.tab = b.dataset.tab; renderModal(); };
+  });
+  renderModal();
+  $('viewer').showModal();
+}
+
+function openSingleModal(title, ph) {
+  modalState = { kind: 'single', title, ph };
+  $('viewerTitle').textContent = title;
+  $('viewerMeta').textContent = ph.date || '';
+  $('viewerTabs').style.display = 'none';
+  $('viewerBody').innerHTML = `
+    <div class="single-full">
+      <img src="${esc(ph.file)}" alt="${esc(ph.title)}">
+      <p><strong>${esc(ph.title)}</strong></p>
+    </div>`;
+  $('viewer').showModal();
+}
+
+function renderModal() {
+  if (!modalState || modalState.kind !== 'pair') return;
+  const { pair, oldIdx, newIdx, tab, curtainPct } = modalState;
+  $('viewerTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const po = D.photos[pair.oldPhotos[oldIdx]], pn = D.photos[pair.newPhotos[newIdx]];
+  if (tab === 'side') {
+    $('viewerBody').innerHTML = `
+      <div class="compare-grid">
+        <div class="compare-pane">
+          <div class="compare-pane-head">
+            <span class="pill old">古 · ${esc(po.date || '历史影像')}</span>
+            <div class="pc-mini-nav">
+              <button id="mOldPrev" ${oldIdx === 0 ? 'disabled' : ''}>←</button>
+              <span>${oldIdx + 1}/${pair.oldPhotos.length}</span>
+              <button id="mOldNext" ${oldIdx >= pair.oldPhotos.length - 1 ? 'disabled' : ''}>→</button>
+            </div>
+          </div>
+          <div class="compare-img-box"><img src="${esc(po.file)}" alt="${esc(po.title)}"></div>
+          <div class="compare-pane-foot"><strong>${esc(po.title)}</strong></div>
+        </div>
+        <div class="compare-pane">
+          <div class="compare-pane-head">
+            <span class="pill new">今 · 实地实拍</span>
+            <div class="pc-mini-nav">
+              <button id="mNewPrev" ${newIdx === 0 ? 'disabled' : ''}>←</button>
+              <span>${newIdx + 1}/${pair.newPhotos.length}</span>
+              <button id="mNewNext" ${newIdx >= pair.newPhotos.length - 1 ? 'disabled' : ''}>→</button>
+            </div>
+          </div>
+          <div class="compare-img-box"><img src="${esc(pn.file)}" alt="${esc(pn.title)}"></div>
+          <div class="compare-pane-foot"><strong>${esc(pn.title)}</strong></div>
+        </div>
+      </div>`;
+    $('mOldPrev').onclick = () => { modalState.oldIdx--; renderModal(); };
+    $('mOldNext').onclick = () => { modalState.oldIdx++; renderModal(); };
+    $('mNewPrev').onclick = () => { modalState.newIdx--; renderModal(); };
+    $('mNewNext').onclick = () => { modalState.newIdx++; renderModal(); };
+  } else {
+    $('viewerBody').innerHTML = `
+      <div class="curtain-wrap" id="curtainWrap">
+        <img src="${esc(pn.file)}" alt="${esc(pn.title)}">
+        <div class="curtain-top" id="curtainTop" style="clip-path:inset(0 ${100 - curtainPct}% 0 0)">
+          <img src="${esc(po.file)}" alt="${esc(po.title)}">
+        </div>
+        <div class="curtain-handle" id="curtainHandle" style="left:${curtainPct}%"></div>
+        <span class="curtain-badge left">古：${esc(po.title)}</span>
+        <span class="curtain-badge right">今：${esc(pn.title)}</span>
+      </div>
+      <div class="curtain-controls">
+        <div class="pc-mini-nav"><span>古照</span><button id="cOldPrev" ${oldIdx === 0 ? 'disabled' : ''}>←</button><span>${oldIdx + 1}/${pair.oldPhotos.length}</span><button id="cOldNext" ${oldIdx >= pair.oldPhotos.length - 1 ? 'disabled' : ''}>→</button></div>
+        <input id="curtainRange" type="range" min="0" max="100" value="${curtainPct}" style="flex:1;max-width:260px;accent-color:#8d5530">
+        <div class="pc-mini-nav"><span>今照</span><button id="cNewPrev" ${newIdx === 0 ? 'disabled' : ''}>←</button><span>${newIdx + 1}/${pair.newPhotos.length}</span><button id="cNewNext" ${newIdx >= pair.newPhotos.length - 1 ? 'disabled' : ''}>→</button></div>
+      </div>`;
+    const updatePct = v => {
+      modalState.curtainPct = Math.max(0, Math.min(100, v));
+      $('curtainTop').style.clipPath = `inset(0 ${100 - modalState.curtainPct}% 0 0)`;
+      $('curtainHandle').style.left = modalState.curtainPct + '%';
+      $('curtainRange').value = modalState.curtainPct;
+    };
+    $('curtainRange').oninput = e => updatePct(+e.target.value);
+    const wrap = $('curtainWrap');
+    let dragging = false;
+    wrap.onpointerdown = e => { dragging = true; const r = wrap.getBoundingClientRect(); updatePct(((e.clientX - r.left) / r.width) * 100); };
+    window.addEventListener('pointermove', e => { if (!dragging) return; const r = wrap.getBoundingClientRect(); updatePct(((e.clientX - r.left) / r.width) * 100); });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    $('cOldPrev').onclick = () => { modalState.oldIdx--; renderModal(); };
+    $('cOldNext').onclick = () => { modalState.oldIdx++; renderModal(); };
+    $('cNewPrev').onclick = () => { modalState.newIdx--; renderModal(); };
+    $('cNewNext').onclick = () => { modalState.newIdx++; renderModal(); };
+  }
+}
+
+$('closeViewer').onclick = () => $('viewer').close();
+$('viewer').addEventListener('click', e => { if (e.target === $('viewer')) $('viewer').close(); });
+
+// Canvas interactions
+canvas.addEventListener('pointerdown', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (mode === 'swipe' && Math.abs(mx - W * (+$('swipe').value / 100)) < 26) {
+    swipeDragging = true;
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  drag = { sx: mx, sy: my, cx0: cx, cy0: cy };
+  moved = false;
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener('pointermove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (swipeDragging) {
+    const pct = Math.max(5, Math.min(95, (mx / W) * 100));
+    $('swipe').value = Math.round(pct);
+    $('swipeValue').textContent = Math.round(pct) + '%';
+    draw();
+    return;
+  }
+  if (drag) {
+    const dx = mx - drag.sx, dy = my - drag.sy;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    cx = drag.cx0 - dx / zoom;
+    cy = drag.cy0 - dy / zoom;
+    if (moved && selected) closeCard();
+    else draw();
+    return;
+  }
+  const hit = hitTest(mx, my);
+  canvas.classList.toggle('pointer', !!hit);
+});
+
+canvas.addEventListener('pointerup', e => {
+  if (swipeDragging) { swipeDragging = false; return; }
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const wasMoved = moved;
+  drag = null;
+  if (!wasMoved) {
+    const hit = hitTest(mx, my);
+    if (hit) {
+      selected = { ...hit, oldIdx: 0, newIdx: 0, photoIdx: 0, anchorX: mx, anchorY: my };
+      draw();
+      renderCard();
+    } else if (selected) {
+      closeCard();
+    }
+  }
+});
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const before = world(mx, my);
+  zoom = Math.max(0.45, Math.min(5.0, zoom * (e.deltaY < 0 ? 1.15 : 0.87)));
+  const after = world(mx, my);
+  cx += before[0] - after[0];
+  cy += before[1] - after[1];
+  if (selected) closeCard();
+  else draw();
+}, { passive: false });
+
+// Controls wiring
+$('ctrlToggleHead').onclick = () => {
+  const collapsed = $('ctrlPanel').classList.toggle('collapsed');
+  $('ctrlToggleBtn').textContent = collapsed ? '＋' : '−';
+};
+$('modeSeg').querySelectorAll('button').forEach(b => {
+  b.onclick = () => {
+    mode = b.dataset.mode;
+    $('modeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    $('alphaWrap').style.display = mode === 'overlay' ? 'flex' : 'none';
+    $('swipeWrap').style.display = mode === 'swipe' ? 'flex' : 'none';
+    draw();
+  };
+});
+$('basemap').onchange = e => { basemapMode = e.target.value; $('tileNotice').style.display = 'none'; draw(); };
+$('alpha').oninput = e => { $('alphaValue').textContent = e.target.value + '%'; draw(); };
+$('swipe').oninput = e => { $('swipeValue').textContent = e.target.value + '%'; draw(); };
+for (const id of ['showPairs', 'showPois', 'showOld', 'showSurvey']) {
+  $(id).onchange = () => { if (selected) closeCard(); else draw(); };
+}
+$('zoomIn').onclick = () => { zoom = Math.min(5, zoom * 1.25); draw(); };
+$('zoomOut').onclick = () => { zoom = Math.max(0.45, zoom * 0.8); draw(); };
+$('home').onclick = () => { cx = 965; cy = 735; zoom = 1.38; closeCard(); };
+$('wide').onclick = () => { cx = 965; cy = 740; zoom = 0.78; closeCard(); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('viewer').open) $('viewer').close(); else closeCard(); } });
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  draw();
+}
+window.addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>
