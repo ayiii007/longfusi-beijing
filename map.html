@@ -58,7 +58,8 @@ canvas.pointer{cursor:pointer}
 .divider .new{left:14px}
 
 /* Instant cursor bottom-right rectangular popover card */
-.point-card{position:absolute;z-index:20;width:368px;max-width:calc(100vw - 24px);border-radius:10px;overflow:hidden;display:none;animation:popIn .14s ease-out}
+.point-card{position:absolute;z-index:20;width:374px;max-width:calc(100vw - 24px);border-radius:10px;overflow:hidden;display:none;animation:popIn .14s ease-out}
+.point-card.tri{width:528px}
 .point-card.open{display:block}
 @keyframes popIn{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
 .pc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 11px 7px;border-bottom:1px solid rgba(212,210,198,.75);background:rgba(248,245,237,.9)}
@@ -69,11 +70,13 @@ canvas.pointer{cursor:pointer}
 .pc-body{padding:9px 11px 11px}
 .pc-desc{margin:0 0 8px;font-size:12px;line-height:1.6;color:#3d4c45}
 
-.pc-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pc-fig{border:1px solid #dcdad0;border-radius:7px;overflow:hidden;background:#fff}
-.pc-fig-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 7px;background:#f5f2e9;border-bottom:1px solid #e6e3d8;font-size:10.5px}
-.pill{font-weight:700;padding:1px 6px;border-radius:999px;font-size:10px}
+.pc-pair{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pc-pair.tri{grid-template-columns:repeat(3,1fr)}
+.pc-fig{border:1px solid #dcdad0;border-radius:7px;overflow:hidden;background:#fff;min-width:0}
+.pc-fig-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;background:#f5f2e9;border-bottom:1px solid #e6e3d8;font-size:10.5px;gap:4px}
+.pill{font-weight:700;padding:1px 6px;border-radius:999px;font-size:10px;white-space:nowrap}
 .pill.old{background:#efe1d1;color:#7d431e}
+.pill.recent{background:#f3e8cc;color:#8a5d14}
 .pill.new{background:#dcece5;color:#1f5e4b}
 .pc-mini-nav{display:inline-flex;align-items:center;gap:4px}
 .pc-mini-nav button{border:1px solid #c9cec6;background:#fff;border-radius:4px;font-size:10px;padding:1px 5px;cursor:pointer;line-height:1.2}
@@ -99,7 +102,8 @@ dialog::backdrop{background:rgba(20,34,26,.76)}
 .viewer-tabs button{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #c5ccc4;background:#fff;cursor:pointer}
 .viewer-tabs button.active{background:#2c5e50;color:#fff;border-color:#2c5e50}
 .viewer-body{padding:16px 18px 20px;overflow:auto;max-height:calc(92vh - 115px)}
-.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compare-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.compare-grid.tri{grid-template-columns:repeat(3,1fr)}
 .compare-pane{border:1px solid #dadcd2;border-radius:8px;overflow:hidden;background:#fff}
 .compare-pane-head{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:#f4f2ea;border-bottom:1px solid #e2e3da;font-size:12px}
 .compare-img-box{background:#ebe8df;height:min(48vh,430px);display:flex;align-items:center;justify-content:center}
@@ -156,12 +160,11 @@ dialog::backdrop{background:rgba(20,34,26,.76)}
         <label for="basemap">现代底图</label>
         <select id="basemap">
           <option value="vector" selected>离线矢量街区</option>
-          <option value="osm">在线街道底图</option>
           <option value="sat">在线卫星影像</option>
         </select>
       </div>
       <div class="checks">
-        <label><input type="checkbox" id="showPairs" checked> 古今对照</label>
+        <label><input type="checkbox" id="showPairs" checked> 古近今对照</label>
         <label><input type="checkbox" id="showPois" checked> 现代地标</label>
         <label><input type="checkbox" id="showOld" > 旧寺建筑</label>
         <label><input type="checkbox" id="showSurvey"> 实地轨迹</label>
@@ -181,7 +184,9 @@ dialog::backdrop{background:rgba(20,34,26,.76)}
   <div class="divider" id="divider"><b class="old">清代古图</b><span>↔</span><b class="new">当代街区</b></div>
   <div class="coords glass" id="coords">点击地图点位直接查看古今影像</div>
   <div class="legend glass">
-    <span><i style="background:linear-gradient(90deg,#9b582c 50%,#246b57 50%)"></i>古今对照点（1950s前↔今）</span>
+    <span><i style="background:#9b582c"></i>古（建国前）</span>
+    <span><i style="background:#c48a32"></i>近（1949–1999）</span>
+    <span><i style="background:#246b57"></i>今（现场实拍）</span>
   </div>
 
   <!-- Instant Cursor Bottom-Right Popover Card -->
@@ -541,28 +546,38 @@ function drawOldMarkers(occupied) {
   }
 }
 
+function activeEras(pr) {
+  const list = [];
+  if (pr.oldPhotos?.length)    list.push({ key: 'old',    cls: 'old',    label: '古', sub: '建国前',    color: '#9b582c', ids: pr.oldPhotos });
+  if (pr.recentPhotos?.length) list.push({ key: 'recent', cls: 'recent', label: '近', sub: '1949–1999', color: '#c48a32', ids: pr.recentPhotos });
+  if (pr.newPhotos?.length)    list.push({ key: 'new',    cls: 'new',    label: '今', sub: '现场实拍',  color: '#246b57', ids: pr.newPhotos });
+  return list;
+}
+
 function drawPairs(occupied) {
   if (!$('showPairs').checked || !D.pairs) return;
   for (let i = 0; i < D.pairs.length; i++) {
     const pr = D.pairs[i];
+    const eras = activeEras(pr);
     const isSel = selected?.kind === 'pair' && selected.idx === i;
     const s = screen(pr.xy);
     if (s[0] < -30 || s[0] > W + 30 || s[1] < -30 || s[1] > H + 30) continue;
-    const r = isSel ? 11 : 8.5;
+    const r = isSel ? 11.5 : 8.8;
     if (isSel) {
       ctx.beginPath();
-      ctx.arc(s[0], s[1], 18, 0, Math.PI * 2);
+      ctx.arc(s[0], s[1], 18.5, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(141,85,48,0.22)';
       ctx.fill();
     }
-    ctx.beginPath();
-    ctx.arc(s[0], s[1], r, Math.PI * 0.5, Math.PI * 1.5);
-    ctx.fillStyle = '#9b582c';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(s[0], s[1], r, -Math.PI * 0.5, Math.PI * 0.5);
-    ctx.fillStyle = '#246b57';
-    ctx.fill();
+    const step = (Math.PI * 2) / eras.length;
+    eras.forEach((er, k) => {
+      ctx.beginPath();
+      ctx.moveTo(s[0], s[1]);
+      ctx.arc(s[0], s[1], r, -Math.PI * 0.5 + k * step, -Math.PI * 0.5 + (k + 1) * step);
+      ctx.closePath();
+      ctx.fillStyle = er.color;
+      ctx.fill();
+    });
     ctx.beginPath();
     ctx.arc(s[0], s[1], r, 0, Math.PI * 2);
     ctx.strokeStyle = '#fffdf7';
@@ -660,11 +675,30 @@ function closeCard() {
 }
 
 function renderCard() {
-  if (!selected) { card.classList.remove('open'); return; }
+  if (!selected) { card.classList.remove('open', 'tri'); return; }
   if (selected.kind === 'pair') {
     const pr = D.pairs[selected.idx];
-    const po = D.photos[pr.oldPhotos[selected.oldIdx]];
-    const pn = D.photos[pr.newPhotos[selected.newIdx]];
+    const eras = activeEras(pr);
+    const isTri = eras.length === 3;
+    card.classList.toggle('tri', isTri);
+    selected.eraIdx = selected.eraIdx || { old: 0, recent: 0, new: 0 };
+    const panesHtml = eras.map(er => {
+      const idx = Math.min(selected.eraIdx[er.key] || 0, er.ids.length - 1);
+      const ph = D.photos[er.ids[idx]];
+      return `
+        <div class="pc-fig">
+          <div class="pc-fig-bar">
+            <span class="pill ${er.cls}">${er.label} · ${esc(ph.date || er.sub)}</span>
+            ${er.ids.length > 1 ? `<div class="pc-mini-nav">
+              <button data-nav="${er.key}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>‹</button>
+              <span>${idx + 1}/${er.ids.length}</span>
+              <button data-nav="${er.key}" data-dir="1" ${idx >= er.ids.length - 1 ? 'disabled' : ''}>›</button>
+            </div>` : ''}
+          </div>
+          <div class="pc-img-wrap" data-zoom="${er.key}" title="点击放大对照"><img src="${esc(ph.file)}" alt="${esc(ph.title)}"></div>
+          <div class="pc-cap" title="${esc(ph.title)}">${esc(ph.title)}</div>
+        </div>`;
+    }).join('');
     card.innerHTML = `
       <div class="pc-head">
         <div>
@@ -675,46 +709,26 @@ function renderCard() {
       </div>
       <div class="pc-body">
         <p class="pc-desc">${esc(pr.summary)}</p>
-        <div class="pc-pair">
-          <div class="pc-fig">
-            <div class="pc-fig-bar">
-              <span class="pill old">古 · ${esc(po.date || '历史旧照')}</span>
-              <div class="pc-mini-nav">
-                <button id="pcOldPrev" ${selected.oldIdx === 0 ? 'disabled' : ''}>‹</button>
-                <span>${selected.oldIdx + 1}/${pr.oldPhotos.length}</span>
-                <button id="pcOldNext" ${selected.oldIdx >= pr.oldPhotos.length - 1 ? 'disabled' : ''}>›</button>
-              </div>
-            </div>
-            <div class="pc-img-wrap" id="pcZoomOld" title="点击放大对照"><img src="${esc(po.file)}" alt="${esc(po.title)}"></div>
-            <div class="pc-cap" title="${esc(po.title)}">${esc(po.title)}</div>
-          </div>
-          <div class="pc-fig">
-            <div class="pc-fig-bar">
-              <span class="pill new">今 · 实地实拍</span>
-              <div class="pc-mini-nav">
-                <button id="pcNewPrev" ${selected.newIdx === 0 ? 'disabled' : ''}>‹</button>
-                <span>${selected.newIdx + 1}/${pr.newPhotos.length}</span>
-                <button id="pcNewNext" ${selected.newIdx >= pr.newPhotos.length - 1 ? 'disabled' : ''}>›</button>
-              </div>
-            </div>
-            <div class="pc-img-wrap" id="pcZoomNew" title="点击放大对照"><img src="${esc(pn.file)}" alt="${esc(pn.title)}"></div>
-            <div class="pc-cap" title="${esc(pn.title)}">${esc(pn.title)}</div>
-          </div>
-        </div>
+        <div class="pc-pair ${isTri ? 'tri' : ''}">${panesHtml}</div>
         <div class="pc-foot">
-          <span>点击图片可放大或卷帘对比</span>
+          <span>${isTri ? '古 · 近 · 今 三期对照' : `${eras.map(e => e.label).join(' · ')} 两期对照`}</span>
           <button id="pcOpenModal">大图 / 卷帘对照</button>
         </div>
       </div>`;
     $('pcClose').onclick = closeCard;
-    $('pcOldPrev').onclick = () => { selected.oldIdx--; renderCard(); };
-    $('pcOldNext').onclick = () => { selected.oldIdx++; renderCard(); };
-    $('pcNewPrev').onclick = () => { selected.newIdx--; renderCard(); };
-    $('pcNewNext').onclick = () => { selected.newIdx++; renderCard(); };
-    $('pcZoomOld').onclick = () => openPairModal(pr, selected.oldIdx, selected.newIdx, 'side');
-    $('pcZoomNew').onclick = () => openPairModal(pr, selected.oldIdx, selected.newIdx, 'side');
-    $('pcOpenModal').onclick = () => openPairModal(pr, selected.oldIdx, selected.newIdx, 'curtain');
+    card.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.nav;
+        selected.eraIdx[k] = (selected.eraIdx[k] || 0) + Number(btn.dataset.dir);
+        renderCard();
+      };
+    });
+    card.querySelectorAll('[data-zoom]').forEach(box => {
+      box.onclick = () => openPairModal(pr, { ...selected.eraIdx }, 'side');
+    });
+    $('pcOpenModal').onclick = () => openPairModal(pr, { ...selected.eraIdx }, 'curtain');
   } else {
+    card.classList.remove('tri');
     const isWp = selected.kind === 'waypoint';
     const item = isWp ? D.survey.waypoints[selected.idx] : D.markers[selected.idx];
     const pids = (item.photos || []).filter(id => D.photos[id]);
@@ -754,13 +768,14 @@ function renderCard() {
 
 // Lightbox modal
 let modalState = null;
-function openPairModal(pair, oldIdx, newIdx, tab = 'side') {
-  modalState = { kind: 'pair', pair, oldIdx, newIdx, tab, curtainPct: 50 };
+function openPairModal(pair, eraIdx, tab = 'side') {
+  const eras = activeEras(pair);
+  modalState = { kind: 'pair', pair, eras, eraIdx: { old: 0, recent: 0, new: 0, ...eraIdx }, tab, curtainLeft: eras[0].key, curtainPct: 50 };
   $('viewerTitle').textContent = pair.name;
   $('viewerMeta').textContent = pair.subtitle;
   $('viewerTabs').style.display = 'flex';
   $('viewerTabs').innerHTML = `
-    <button data-tab="side" class="${tab === 'side' ? 'active' : ''}">左右并排对照</button>
+    <button data-tab="side" class="${tab === 'side' ? 'active' : ''}">${eras.length === 3 ? '古 · 近 · 今 三窗并排' : '两窗并排对照'}</button>
     <button data-tab="curtain" class="${tab === 'curtain' ? 'active' : ''}">拖动卷帘对照</button>`;
   $('viewerTabs').querySelectorAll('button').forEach(b => {
     b.onclick = () => { modalState.tab = b.dataset.tab; renderModal(); };
@@ -784,56 +799,59 @@ function openSingleModal(title, ph) {
 
 function renderModal() {
   if (!modalState || modalState.kind !== 'pair') return;
-  const { pair, oldIdx, newIdx, tab, curtainPct } = modalState;
+  const { pair, eras, eraIdx, tab, curtainPct } = modalState;
   $('viewerTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  const po = D.photos[pair.oldPhotos[oldIdx]], pn = D.photos[pair.newPhotos[newIdx]];
   if (tab === 'side') {
-    $('viewerBody').innerHTML = `
-      <div class="compare-grid">
+    const isTri = eras.length === 3;
+    $('viewerBody').innerHTML = `<div class="compare-grid ${isTri ? 'tri' : ''}">${eras.map(er => {
+      const idx = Math.min(eraIdx[er.key] || 0, er.ids.length - 1);
+      const ph = D.photos[er.ids[idx]];
+      return `
         <div class="compare-pane">
           <div class="compare-pane-head">
-            <span class="pill old">古 · ${esc(po.date || '历史影像')}</span>
-            <div class="pc-mini-nav">
-              <button id="mOldPrev" ${oldIdx === 0 ? 'disabled' : ''}>←</button>
-              <span>${oldIdx + 1}/${pair.oldPhotos.length}</span>
-              <button id="mOldNext" ${oldIdx >= pair.oldPhotos.length - 1 ? 'disabled' : ''}>→</button>
-            </div>
+            <span class="pill ${er.cls}">${er.label} · ${esc(ph.date || er.sub)}</span>
+            ${er.ids.length > 1 ? `<div class="pc-mini-nav">
+              <button data-mnav="${er.key}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>←</button>
+              <span>${idx + 1}/${er.ids.length}</span>
+              <button data-mnav="${er.key}" data-dir="1" ${idx >= er.ids.length - 1 ? 'disabled' : ''}>→</button>
+            </div>` : ''}
           </div>
-          <div class="compare-img-box"><img src="${esc(po.file)}" alt="${esc(po.title)}"></div>
-          <div class="compare-pane-foot"><strong>${esc(po.title)}</strong></div>
-        </div>
-        <div class="compare-pane">
-          <div class="compare-pane-head">
-            <span class="pill new">今 · 实地实拍</span>
-            <div class="pc-mini-nav">
-              <button id="mNewPrev" ${newIdx === 0 ? 'disabled' : ''}>←</button>
-              <span>${newIdx + 1}/${pair.newPhotos.length}</span>
-              <button id="mNewNext" ${newIdx >= pair.newPhotos.length - 1 ? 'disabled' : ''}>→</button>
-            </div>
-          </div>
-          <div class="compare-img-box"><img src="${esc(pn.file)}" alt="${esc(pn.title)}"></div>
-          <div class="compare-pane-foot"><strong>${esc(pn.title)}</strong></div>
-        </div>
-      </div>`;
-    $('mOldPrev').onclick = () => { modalState.oldIdx--; renderModal(); };
-    $('mOldNext').onclick = () => { modalState.oldIdx++; renderModal(); };
-    $('mNewPrev').onclick = () => { modalState.newIdx--; renderModal(); };
-    $('mNewNext').onclick = () => { modalState.newIdx++; renderModal(); };
+          <div class="compare-img-box"><img src="${esc(ph.file)}" alt="${esc(ph.title)}"></div>
+          <div class="compare-pane-foot"><strong>${esc(ph.title)}</strong></div>
+        </div>`;
+    }).join('')}</div>`;
+    $('viewerBody').querySelectorAll('[data-mnav]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.mnav;
+        modalState.eraIdx[k] = (modalState.eraIdx[k] || 0) + Number(btn.dataset.dir);
+        renderModal();
+      };
+    });
   } else {
+    const leftEra = eras.find(e => e.key === modalState.curtainLeft) || eras[0];
+    const rightEra = eras[eras.length - 1];
+    const lIdx = Math.min(eraIdx[leftEra.key] || 0, leftEra.ids.length - 1);
+    const rIdx = Math.min(eraIdx[rightEra.key] || 0, rightEra.ids.length - 1);
+    const pl = D.photos[leftEra.ids[lIdx]], pr = D.photos[rightEra.ids[rIdx]];
+    const eraSwitch = eras.length === 3 ? `<div class="pc-mini-nav">
+      <button id="cModeOld" style="${leftEra.key==='old'?'background:#9b582c;color:#fff;border-color:#9b582c':''}">古↔今</button>
+      <button id="cModeRec" style="${leftEra.key==='recent'?'background:#c48a32;color:#fff;border-color:#c48a32':''}">近↔今</button>
+    </div>` : '';
     $('viewerBody').innerHTML = `
       <div class="curtain-wrap" id="curtainWrap">
-        <img src="${esc(pn.file)}" alt="${esc(pn.title)}">
+        <img src="${esc(pr.file)}" alt="${esc(pr.title)}">
         <div class="curtain-top" id="curtainTop" style="clip-path:inset(0 ${100 - curtainPct}% 0 0)">
-          <img src="${esc(po.file)}" alt="${esc(po.title)}">
+          <img src="${esc(pl.file)}" alt="${esc(pl.title)}">
         </div>
         <div class="curtain-handle" id="curtainHandle" style="left:${curtainPct}%"></div>
-        <span class="curtain-badge left">古：${esc(po.title)}</span>
-        <span class="curtain-badge right">今：${esc(pn.title)}</span>
+        <span class="curtain-badge left">${leftEra.label}：${esc(pl.title)}</span>
+        <span class="curtain-badge right">${rightEra.label}：${esc(pr.title)}</span>
       </div>
       <div class="curtain-controls">
-        <div class="pc-mini-nav"><span>古照</span><button id="cOldPrev" ${oldIdx === 0 ? 'disabled' : ''}>←</button><span>${oldIdx + 1}/${pair.oldPhotos.length}</span><button id="cOldNext" ${oldIdx >= pair.oldPhotos.length - 1 ? 'disabled' : ''}>→</button></div>
-        <input id="curtainRange" type="range" min="0" max="100" value="${curtainPct}" style="flex:1;max-width:260px;accent-color:#8d5530">
-        <div class="pc-mini-nav"><span>今照</span><button id="cNewPrev" ${newIdx === 0 ? 'disabled' : ''}>←</button><span>${newIdx + 1}/${pair.newPhotos.length}</span><button id="cNewNext" ${newIdx >= pair.newPhotos.length - 1 ? 'disabled' : ''}>→</button></div>
+        <div class="pc-mini-nav"><span>${leftEra.label}</span><button id="cLPrev" ${lIdx === 0 ? 'disabled' : ''}>←</button><span>${lIdx + 1}/${leftEra.ids.length}</span><button id="cLNext" ${lIdx >= leftEra.ids.length - 1 ? 'disabled' : ''}>→</button></div>
+        ${eraSwitch}
+        <input id="curtainRange" type="range" min="0" max="100" value="${curtainPct}" style="flex:1;max-width:220px;accent-color:#8d5530">
+        <div class="pc-mini-nav"><span>${rightEra.label}</span><button id="cRPrev" ${rIdx === 0 ? 'disabled' : ''}>←</button><span>${rIdx + 1}/${rightEra.ids.length}</span><button id="cRNext" ${rIdx >= rightEra.ids.length - 1 ? 'disabled' : ''}>→</button></div>
       </div>`;
     const updatePct = v => {
       modalState.curtainPct = Math.max(0, Math.min(100, v));
@@ -847,10 +865,12 @@ function renderModal() {
     wrap.onpointerdown = e => { dragging = true; const r = wrap.getBoundingClientRect(); updatePct(((e.clientX - r.left) / r.width) * 100); };
     window.addEventListener('pointermove', e => { if (!dragging) return; const r = wrap.getBoundingClientRect(); updatePct(((e.clientX - r.left) / r.width) * 100); });
     window.addEventListener('pointerup', () => { dragging = false; });
-    $('cOldPrev').onclick = () => { modalState.oldIdx--; renderModal(); };
-    $('cOldNext').onclick = () => { modalState.oldIdx++; renderModal(); };
-    $('cNewPrev').onclick = () => { modalState.newIdx--; renderModal(); };
-    $('cNewNext').onclick = () => { modalState.newIdx++; renderModal(); };
+    $('cLPrev').onclick = () => { modalState.eraIdx[leftEra.key]--; renderModal(); };
+    $('cLNext').onclick = () => { modalState.eraIdx[leftEra.key]++; renderModal(); };
+    $('cRPrev').onclick = () => { modalState.eraIdx[rightEra.key]--; renderModal(); };
+    $('cRNext').onclick = () => { modalState.eraIdx[rightEra.key]++; renderModal(); };
+    if ($('cModeOld')) $('cModeOld').onclick = () => { modalState.curtainLeft = 'old'; renderModal(); };
+    if ($('cModeRec')) $('cModeRec').onclick = () => { modalState.curtainLeft = 'recent'; renderModal(); };
   }
 }
 
