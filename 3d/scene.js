@@ -161,6 +161,11 @@ try {
   }
 
   const loader = new GLTFLoader();
+  if (window.DRACOLoader) {
+    const dracoLoader = new window.DRACOLoader();
+    dracoLoader.setDecoderPath('vendor/draco/');
+    loader.setDRACOLoader(dracoLoader);
+  }
   function b64ToArrayBuffer(b64) {
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
@@ -179,8 +184,54 @@ try {
     });
   }
 
+  async function fetchArrayBufferWithProgress(url, label, attempt = 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90000);
+    try {
+      const resp = await fetch(url, { signal: controller.signal, cache: 'force-cache' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const total = Number(resp.headers.get('Content-Length') || 0);
+      const bar = $('progBar');
+      if (!resp.body || !total) {
+        if (bar) bar.style.width = '65%';
+        $('loadMsg').textContent = `正在下载${label}…`;
+        const buf = await resp.arrayBuffer();
+        if (bar) bar.style.width = '100%';
+        return buf;
+      }
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let loaded = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loaded += value.byteLength;
+        const pct = Math.min(99, Math.round((loaded / total) * 100));
+        if (bar) bar.style.width = pct + '%';
+        $('loadMsg').textContent = `正在下载${label}… ${pct}% (${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB)`;
+      }
+      const merged = new Uint8Array(loaded);
+      let off = 0;
+      for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+      if (bar) bar.style.width = '100%';
+      $('loadMsg').textContent = `正在解析${label}三维网格…`;
+      return merged.buffer;
+    } catch (err) {
+      if (attempt < 3) {
+        $('loadMsg').textContent = `网络较慢，正在自动重试（第 ${attempt + 1} 次）…`;
+        await new Promise(r => setTimeout(r, 1500 * attempt));
+        return fetchArrayBufferWithProgress(url, label, attempt + 1);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function loadEraModel(era) {
     if (models[era]) return Promise.resolve(models[era]);
+    const label = era === 'modern' ? '当代隆福寺模型' : '清代隆福寺模型';
     return ensureInlineIfFileProtocol().then(() => new Promise((resolve, reject) => {
       const onLoaded = gltf => {
         const root = gltf.scene;
@@ -199,14 +250,32 @@ try {
       };
       if (window.GLB_B64 && window.GLB_B64[era]) {
         try {
+          if ($('progBar')) $('progBar').style.width = '85%';
           loader.parse(b64ToArrayBuffer(window.GLB_B64[era]), '', onLoaded, reject);
         } catch (err) {
           reject(err);
         }
       } else {
-        loader.load(`models/${era}_longfusi.glb`, onLoaded, undefined, reject);
+        fetchArrayBufferWithProgress(`models/${era}_longfusi.glb`, label)
+          .then(buf => loader.parse(buf, '', onLoaded, reject))
+          .catch(reject);
       }
     }));
+  }
+
+  function showLoadError(era, err) {
+    console.error(err);
+    $('loading').classList.remove('done');
+    $('loadMsg').textContent = '模型加载超时或网络中断，请点击重试：' + (err?.message || err);
+    const btn = $('retryBtn');
+    if (btn) {
+      btn.style.display = 'inline-block';
+      btn.onclick = () => {
+        btn.style.display = 'none';
+        if ($('progBar')) $('progBar').style.width = '8%';
+        setEra(era);
+      };
+    }
   }
 
   const CAM_LABELS = {
@@ -223,11 +292,15 @@ try {
     });
     if (!models[era]) {
       $('loading').classList.remove('done');
-      $('loadMsg').textContent = '正在载入模型…';
-      loadEraModel(era).then(() => {
-        $('loading').classList.add('done');
-        setEra(era);
-      });
+      if ($('retryBtn')) $('retryBtn').style.display = 'none';
+      if ($('progBar')) $('progBar').style.width = '8%';
+      $('loadMsg').textContent = '正在准备载入模型…';
+      loadEraModel(era)
+        .then(() => {
+          $('loading').classList.add('done');
+          setEra(era);
+        })
+        .catch(err => showLoadError(era, err));
       return;
     }
     if (models.ancient) models.ancient.visible = (era === 'ancient');
@@ -303,17 +376,13 @@ try {
   addEventListener('resize', onResize);
   onResize();
 
-  $('loadMsg').textContent = '正在加载当代隆福寺街区建筑模型…';
+  $('loadMsg').textContent = '正在载入当代隆福寺模型…';
   loadEraModel('modern')
     .then(() => {
       setEra('modern');
       $('loading').classList.add('done');
-      loadEraModel('ancient').catch(e => console.warn('Ancient preload deferred:', e));
     })
-    .catch(err => {
-      console.error(err);
-      failLoad('模型加载失败：' + (err?.message || err));
-    });
+    .catch(err => showLoadError('modern', err));
 
   window.LONGFUSI_3D = { scene, camera, controls, setEra, flyTo };
 
