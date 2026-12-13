@@ -17,16 +17,34 @@ if (!THREE || !OrbitControls || !GLTFLoader) {
 
 try {
   const canvas = $('stage');
-  // logarithmicDepthBuffer + sensible near/far clip plane completely eliminates distant coplanar depth-buffer shimmer!
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    logarithmicDepthBuffer: true,
-    powerPreference: 'high-performance',
-  });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // 3-tier WebGLRenderer fallback for laptop iGPUs, battery-saver mode, and older ANGLE drivers
+  function createCompatibleRenderer(cv) {
+    const tiers = [
+      { opts: { canvas: cv, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'default' }, tier: 1 },
+      { opts: { canvas: cv, antialias: false, logarithmicDepthBuffer: false, powerPreference: 'default' }, tier: 2 },
+      { opts: { canvas: cv, antialias: false, logarithmicDepthBuffer: false, failIfMajorPerformanceCaveat: false }, tier: 3 },
+    ];
+    let lastErr = null;
+    for (const t of tiers) {
+      try {
+        const r = new THREE.WebGLRenderer(t.opts);
+        if (r && r.getContext()) return { renderer: r, tier: t.tier };
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('WebGL context unavailable');
+  }
+
+  let renderer, renderTier;
+  try {
+    ({ renderer, tier: renderTier } = createCompatibleRenderer(canvas));
+  } catch (glErr) {
+    failLoad('当前浏览器或设备未开启 WebGL 图形加速（常见于笔记本省电模式或关闭了浏览器硬件加速）。请在浏览器“设置 → 系统与性能”中开启“使用图形加速”，或切换 Chrome / Edge 后刷新页面。');
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, renderTier === 1 ? 2 : 1.25));
+  renderer.shadowMap.enabled = renderTier < 3;
+  renderer.shadowMap.type = renderTier === 1 ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -36,11 +54,15 @@ try {
   scene.background = DAY_BG.clone();
   scene.fog = new THREE.FogExp2('#d9e5eb', 0.00095);
 
-  if (RoomEnvironment) {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
-    pmrem.dispose();
+  if (RoomEnvironment && renderTier < 3) {
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.55;
+      pmrem.dispose();
+    } catch (envErr) {
+      console.warn('PMREM skipped on compatibility GPU:', envErr);
+    }
   }
 
   // near=2.0 -> 2000:1 depth precision instead of 5600:1
@@ -60,8 +82,9 @@ try {
 
   const sun = new THREE.DirectionalLight('#fff2da', 2.35);
   sun.position.set(150, 220, 175);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = renderTier < 3;
+  const smSize = renderTier === 1 ? 2048 : 1024;
+  sun.shadow.mapSize.set(smSize, smSize);
   sun.shadow.camera.left = -280;
   sun.shadow.camera.right = 280;
   sun.shadow.camera.top = 280;

@@ -34,7 +34,7 @@ function setDim(dim) {
   currentDim = dim === '3d' ? '3d' : '2d';
   const f2 = document.getElementById('frame2d');
   const f3 = document.getElementById('frame3d');
-  if (currentDim === '2d' && !f2.getAttribute('src')) f2.src = '网站资源/古今地图.html';
+  if (currentDim === '2d' && !f2.getAttribute('src')) f2.src = 'map.html';
   if (currentDim === '3d' && !f3.getAttribute('src')) f3.src = '3d/index.html';
   f2.classList.toggle('active', currentDim === '2d');
   f3.classList.toggle('active', currentDim === '3d');
